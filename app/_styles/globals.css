@@ -1,0 +1,101 @@
+/*
+ * brand/tokens/tokens.css is the source of truth for colour, type, space,
+ * radius, and motion. It goes in the brand layer, after Tailwind's base
+ * (preflight) and before utilities, so utilities can adjust it.
+ */
+@layer theme, base, brand, components, utilities;
+
+@import "tailwindcss";
+@import "../../brand/tokens/tokens.css" layer(brand);
+
+/*
+ * Map the brand tokens to Tailwind utilities (bg-gesso, text-ink-navy,
+ * rounded-sm, font-mono, ease-brand, shadow-focus-ring). Tailwind's
+ * defaults are cleared first, so only brand values resolve. `inline`
+ * makes utilities read the token variables, so a token change needs no
+ * edit here.
+ *
+ * The spacing base is 4 px, the brand's unit: p-16 is space-8 (64 px)
+ * and py-24 is space-9 (96 px).
+ */
+@theme inline {
+  --color-*: initial;
+  --font-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+  --ease-*: initial;
+
+  --spacing: 4px;
+
+  --color-gesso: var(--gesso);
+  --color-white: var(--white);
+  --color-line: var(--line);
+  --color-glue-gloss: var(--glue-gloss);
+  --color-tissue-blue: var(--tissue-blue);
+  --color-tissue-teal: var(--tissue-teal);
+  --color-ink-navy: var(--ink-navy);
+  --color-ink-navy-hover: var(--ink-navy-hover);
+  --color-ink-muted: var(--ink-muted);
+  --color-blue-deep: var(--blue-deep);
+  --color-teal-deep: var(--teal-deep);
+  --color-error: var(--error);
+  --color-warning: var(--warning);
+  --color-border-hover: var(--border-hover);
+  --color-transparent: transparent;
+
+  /* Same names as the brand tokens: these resolve to the token values. */
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-full: var(--radius-full);
+
+  --shadow-focus-ring: var(--focus-ring);
+  --ease-brand: var(--ease);
+  --default-transition-duration: var(--duration);
+  --default-transition-timing-function: var(--ease);
+}
+
+@layer base {
+  html {
+    background: var(--gesso);
+    color: var(--ink-navy);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+    }
+  }
+
+  /* The brand focus ring on every keyboard-focusable element. */
+  :focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+}
+
+@layer components {
+  /* Below 768 px, display steps down to the heading-1 size. */
+  @media (max-width: 767px) {
+    .display {
+      font-size: 44px;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+    }
+  }
+}
