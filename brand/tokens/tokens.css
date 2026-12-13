@@ -1,0 +1,55 @@
+/*
+ * papermache tokens. Keep in step with tokens.json: change both together.
+ * Font families point at --font-brand-sans and --font-brand-mono, which
+ * the app sets when it loads fonts (next/font/google). The quoted names
+ * are fallbacks for anything outside the app.
+ */
+:root{
+  --gesso: #F6F5F0;
+  --white: #FFFFFF;
+  --line: #E2DFD5;
+  --glue-gloss: #E9E4D0;
+  --tissue-blue: #8FB3D9;
+  --tissue-teal: #7FC4B8;
+  --glass-fill-strong: rgba(255,255,255,0.78);
+  --border-hover: rgba(20,33,61,0.24);
+  --scrim: rgba(20,33,61,0.32);
+  --ink-navy: #14213D;
+  --ink-navy-hover: #22325A;
+  --ink-muted: #4A5468;
+  --blue-deep: #2F6A9A;
+  --teal-deep: #2B6C61;
+  --error: #A8322A;
+  --warning: #7A5300;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-10: 128px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-full: 999px;
+  --overlay: 0 24px 64px -16px rgba(20,33,61,0.28), 0 2px 8px rgba(20,33,61,0.08);
+  --focus-ring: 0 0 0 4px rgba(47,106,154,0.35);
+  --blur-lg: 32px;
+  --font-sans: var(--font-brand-sans, "Instrument Sans"), system-ui, sans-serif;
+  --font-mono: var(--font-brand-mono, "JetBrains Mono"), ui-monospace, monospace;
+  --duration: 180ms;
+  --ease: cubic-bezier(.2,.8,.2,1);
+}
+.display{font-family:var(--font-sans);font-size:72px;line-height:1.02;font-weight:500;letter-spacing:-0.04em;}
+.heading-1{font-family:var(--font-sans);font-size:44px;line-height:1.1;font-weight:500;letter-spacing:-0.03em;}
+.heading-2{font-family:var(--font-sans);font-size:32px;line-height:1.15;font-weight:500;letter-spacing:-0.02em;}
+.heading-3{font-family:var(--font-sans);font-size:24px;line-height:1.25;font-weight:500;letter-spacing:-0.01em;}
+.body-large{font-family:var(--font-sans);font-size:18px;line-height:1.6;font-weight:400;letter-spacing:normal;}
+.body{font-family:var(--font-sans);font-size:16px;line-height:1.55;font-weight:400;letter-spacing:normal;}
+.small{font-family:var(--font-sans);font-size:14px;line-height:1.5;font-weight:400;letter-spacing:normal;}
+.ui-label{font-family:var(--font-sans);font-size:14px;line-height:1.2;font-weight:500;letter-spacing:normal;}
+.label{font-family:var(--font-mono);font-size:12px;line-height:1.2;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;}
+.mono{font-family:var(--font-mono);font-size:14px;line-height:1.5;font-weight:400;letter-spacing:normal;}
