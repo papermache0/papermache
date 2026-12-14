@@ -33,7 +33,7 @@ export function Hero() {
       {/* The product starts at the text's left edge and runs just past the
           right of the screen. It keeps desktop proportions (16:10) at every width. */}
       <div className={`${container} mt-20 md:mt-28`}>
-        <div className="relative w-[calc(100%+(100vw-100%)/2+max(24px,3vw))]">
+        <div className="relative w-[calc(100%+(100vw-100%)/2+max(12px,1vw))]">
           <Glow />
           <AppWindow />
         </div>
