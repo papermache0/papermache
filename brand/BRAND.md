@@ -11,7 +11,7 @@ The mark is a comb of seven paper cells. Paper wasps chew wood into pulp and bui
 - **Alternate:** Every contributor, on the record.
 - **Colours:** five brand colours from the Laminate direction (`gesso`, `ink-navy`, `tissue-blue`, `tissue-teal`, `glue-gloss`) plus text-safe and status extensions.
 - **Type:** Instrument Sans for everything people read, JetBrains Mono for anything people copy. Both load from Google Fonts, so either can be swapped without touching the tokens.
-- **Interface:** minimal. A calm Gesso and White layout, hairline borders, generous whitespace, and the brand colours used only as small accents.
+- **Interface:** minimal. True white or true black pages, hairline borders, generous whitespace, and the brand colours used only as small accents.
 
 ## Logo
 
@@ -26,7 +26,9 @@ Files are in the **Logos** asset group.
 
 ## Colour
 
-The layout is neutral: Gesso, White, navy text, and hairlines. The three tissue colours are accents. They appear as small, deliberate marks, never as backgrounds.
+The site has light and dark themes and follows the system setting. The table below is the light theme; see `DECISIONS.md` (2026-12-14) and the roles in `tokens/tokens.css` for dark.
+
+The layout is neutral: white or black pages, near-black or near-white text, and grey hairlines (revised 2026-12-14; see DECISIONS.md). The three tissue colours are accents. They appear as small, deliberate marks, never as backgrounds.
 
 | Token | Hex | Role | Share of a screen |
 | --- | --- | --- | --- |
@@ -92,10 +94,10 @@ papermache sounds like a careful co-author: precise, generous with credit, and c
 papermache should feel quiet enough to think in. Every screen starts empty and earns each element it adds.
 
 - **Whitespace is the main material.** Use more than feels necessary: `space-8` (64 px) page padding, `space-9` (96 px) between sections, `space-10` (128 px) above a page title. When a layout feels crowded, remove something before you shrink anything.
-- **Separate with space first, hairlines second, surfaces last.** Most content sits directly on Gesso. Use a 1 px `line` divider when space alone isn't enough, and a White card only for things people act on.
+- **Separate with space first, hairlines second, surfaces last.** Most content sits directly on the page. Use a 1 px `line` divider when space alone isn't enough, and a White card only for things people act on.
 - **Flat.** Nothing has a shadow or lifts, except overlays. On hover, a surface's border darkens to `border-hover`.
 - **Overlays only get depth.** Toasts, modals, popovers, and menus get a translucent `glass-fill-strong` surface, `blur-lg`, and the `overlay` shadow.
-- **Restraint in colour.** Navy and Gesso do the work. A tissue accent marks the one thing on screen that's selected, active, or attributed.
+- **Restraint in colour.** Black, white, and grey do the work. A tissue accent marks the one thing on screen that's selected, active, or attributed.
 - **Motion is quiet.** Colour and border changes ease over 180 ms. Nothing bounces or slides unless it enters or leaves the screen.
 
 ## Shape, space, and imagery

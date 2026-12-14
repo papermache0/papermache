@@ -17,3 +17,13 @@ Decided 2026-11-28, updated 2026-11-29 and 2026-12-13.
 - **Components:** dropped from the brand set. Components and layouts are defined in the app.
 - **Tokens:** added `ink-navy-hover` (#22325A, the primary button's hover), `duration` (180 ms), and `ease`. They were hard-coded in the old component CSS.
 - **The guide is a living document.** It hasn't been tested in real interfaces; update the tokens and docs as page design decides.
+
+## 2026-12-14
+
+- **Light and dark themes:** the site follows the system setting. Components use theme roles (`bg`, `surface`, `fg`, `fg-muted`, `border`, `primary`, and so on) defined in `tokens/tokens.css`, never palette colours directly. The tissue accents are the same in both themes.
+- **Black and white backgrounds (revised the same day):** the page is true white (#FFFFFF) in light and true black (#000000) in dark, with neutral greys for text and hairlines. Gesso, Ink Navy, and Night no longer set the page. The tissue accents, Glue Gloss, and navy appear only inside the product illustrations and the logo. Buttons are black or white pills.
+- **Larger type scale:** display 88 px, heading-1 64 px, heading-2 48 px, with tighter tracking. Body stays 16 px.
+- **Whitespace and illustrations:** sections get 160 px of vertical room on desktop. Product illustrations keep desktop proportions (16:10) at every width.
+- **Waitlist in a dialog:** every call to action opens one modal dialog with the full form.
+- **Adaptive logos:** `papermache-lockup-adaptive.svg` and `papermache-wordmark-adaptive.svg` turn their navy parts Gesso in dark mode. The site uses these.
+- **Still no gradients.** Considered for the hero and declined.
