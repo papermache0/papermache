@@ -54,19 +54,56 @@ const STAGE = 560 / 960 / (900 / 1440);
 
 const PLACEHOLDER = `Use "@" for mentions and "/" for references.`;
 
-const SEED = [
+type Seed = {
+  from: Person | "comb";
+  mine?: boolean;
+  time: string;
+  text: string;
+};
+
+// The tail of the thread's 438 messages: yesterday's run off the top, then
+// a divider where today's begin.
+const YESTERDAY: Seed[] = [
   {
-    person: people.leo,
+    from: people.wen,
+    time: "3:05 pm",
+    text: "The introduction is up. I kept the framing on smallholder systems, not cover crops in general.",
+  },
+  {
+    from: people.leo,
+    time: "3:40 pm",
+    text: "Good. Keep the second paragraph short. The reviewers know the background.",
+  },
+  {
+    from: "comb",
+    time: "4:02 pm",
+    text: "I checked the references in the introduction. Two DOIs were wrong, and I've fixed them.",
+  },
+  {
+    from: people.meshach,
+    time: "5:18 pm",
+    text: "Figure 2 still uses the 2023 cores only. I'll redraw it once the 2024 data is in.",
+  },
+  {
+    from: people.mildred,
+    mine: true,
+    time: "5:30 pm",
+    text: "Thanks. I've moved the site map to the supplement to make room.",
+  },
+];
+const TODAY: Seed[] = [
+  {
+    from: people.leo,
     time: "2 h",
     text: "Reviewer 2 will push on equivalent soil mass. Can we answer it in Methods instead of the response letter?",
   },
   {
-    person: people.wen,
+    from: people.wen,
     time: "1 h",
     text: "Agreed. I'm setting it up in the introduction now.",
   },
   {
-    person: people.meshach,
+    from: people.meshach,
     time: "12 min",
     text: "The 2024 cores are in the database. Same protocol as 2023.",
   },
@@ -78,21 +115,21 @@ const MESSAGE =
 const REPLY =
   "Done. The gain in the top 10 cm holds at 8.4 t C/ha (95% CI 6.1 to 10.7), but below 20 cm the interval still crosses zero. @Meshach Ojo, were the 2024 cores sieved at 2 mm, like 2023?";
 
-// The viewer's message, typed at a human pace. Each pause lets the
-// mention list show.
+// The viewer's message, typed quickly: there's nothing to read until it's
+// sent. Each short pause lets the mention list show.
 const MESSAGE_TYPING = keystrokes(
   [
-    { pause: 300 },
+    { pause: 200 },
     { type: "@Co" },
-    { pause: 900 },
+    { pause: 600 },
     { type: "mb rerun /boot" },
-    { pause: 900 },
+    { pause: 600 },
     { type: "strap_ci.py with the 2024 cores and tell us if the depth efect" },
-    { pause: 450 },
+    { pause: 250 },
     { back: 4 },
     { type: "ffect still holds." },
   ],
-  80,
+  28,
 );
 const TYPING_MS = MESSAGE_TYPING.reduce((sum, frame) => sum + frame.wait, 0);
 
@@ -145,7 +182,9 @@ export function WriteScene() {
   /**
    * A camera that puts a point of an element at (cx, cy) of the stage, at
    * `scale`, never showing past the app's edges. cx sits left of centre:
-   * at rest the card shows only the left part of the stage.
+   * at rest the card shows only the left part of the stage. `pastBottom`
+   * lets it rise past the app's bottom edge, which falls in the card's
+   * fade, so things at the bottom of the app can sit clear of the fade.
    */
   function cameraOn(
     selector: string,
@@ -154,6 +193,7 @@ export function WriteScene() {
     fy = 0.5,
     cx = 0.42,
     cy = 0.4,
+    pastBottom = false,
   ): Camera {
     const world = worldRef.current;
     const el = find(selector);
@@ -162,7 +202,12 @@ export function WriteScene() {
     const px = (x + el.offsetWidth * fx) / world.offsetWidth;
     const py = (y + el.offsetHeight * fy) / world.offsetHeight;
     const tx = Math.min(0, Math.max(1 - scale, cx - scale * px));
-    const ty = Math.min(0, Math.max(STAGE - scale, cy * STAGE - scale * py));
+    const ty = Math.min(
+      0,
+      pastBottom
+        ? cy * STAGE - scale * py
+        : Math.max(STAGE - scale, cy * STAGE - scale * py),
+    );
     return { scale, x: `${tx * 100}%`, y: `${ty * 100}%` };
   }
 
@@ -209,13 +254,17 @@ export function WriteScene() {
 
     // Read the thread.
     at(800, () =>
-      setCamera(cameraOn("[data-focus=messages]", 1.3, 0.5, 0.5, 0.42, 0.38)),
+      setCamera(
+        cameraOn("[data-focus=messages]", 1.3, 0.5, 0.72, 0.42, 0.45, true),
+      ),
     );
 
     // Into the message box, and type.
     at(3500, () => {
       setPointer(pointAt("[data-focus=composer]", 0.3, 0.5));
-      setCamera(cameraOn("[data-focus=composer]", 1.55, 0.4, 0.5, 0.42, 0.45));
+      setCamera(
+        cameraOn("[data-focus=composer]", 1.4, 0.5, 0.5, 0.42, 0.5, true),
+      );
     });
     at(MOVE * 1000 + 300, () => {
       click();
@@ -230,7 +279,9 @@ export function WriteScene() {
       setPhase("sent");
     });
     at(700, () =>
-      setCamera(cameraOn("[data-focus=messages]", 1.3, 0.5, 0.8, 0.42, 0.4)),
+      setCamera(
+        cameraOn("[data-focus=messages]", 1.3, 0.5, 0.82, 0.42, 0.48, true),
+      ),
     );
     at(800, () => {
       setPhase("working");
@@ -318,19 +369,19 @@ function Discussion({ phase, draft }: { phase: Phase; draft: string }) {
     >
       {/* No heading: the selected tab already says where you are. */}
       <div className="flex w-[calc(var(--u)*720)] flex-col pt-8 pb-7">
-        {/* Messages from the top, newest last; the message box sits at the
-            bottom of the page. Others on the left, the viewer on the right. */}
+        {/* Newest at the bottom, just above the message box; new messages
+            push older ones up and off the top. Others on the left, the
+            viewer on the right. */}
         <ul
           data-focus="messages"
-          className="flex min-h-0 flex-1 flex-col gap-7"
+          className="flex min-h-0 flex-1 flex-col justify-end gap-7 overflow-hidden"
         >
-          {SEED.map((message) => (
-            <Message
-              key={message.person.name}
-              from={message.person}
-              time={message.time}
-              text={message.text}
-            />
+          {YESTERDAY.map((message, i) => (
+            <Message key={`y${i}`} {...message} />
+          ))}
+          <DateDivider label="Today" />
+          {TODAY.map((message, i) => (
+            <Message key={`t${i}`} {...message} />
           ))}
           <AnimatePresence>
             {sent && (
@@ -487,6 +538,17 @@ function Working() {
   );
 }
 
+/** A rule across the thread with the day it starts, centred. */
+function DateDivider({ label }: { label: string }) {
+  return (
+    <li className="flex flex-none items-center gap-4 fs-12 text-fg-subtle">
+      <span className="h-px flex-1 bg-fg/10" />
+      {label}
+      <span className="h-px flex-1 bg-fg/10" />
+    </li>
+  );
+}
+
 /**
  * The agent's avatar: the papermache mark inset on a soft disc, at the
  * people's avatar size, like a headshot on its backdrop.
@@ -527,7 +589,7 @@ function Composer({ draft, focused }: { draft: string; focused: boolean }) {
       )
     : [];
   return (
-    <div className="relative mt-6 flex-none">
+    <div className="relative mt-16 flex-none">
       <AnimatePresence>
         {options.length > 0 && (
           <motion.ul
