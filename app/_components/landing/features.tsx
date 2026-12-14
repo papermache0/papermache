@@ -73,7 +73,7 @@ const glass =
 // Makes a close-up's window fill its stage, drawn taller than 16:10, with
 // the stage's own grey backdrop cleared.
 const fill =
-  "[&_.stage]:bg-transparent [&_.stage-canvas>div]:aspect-[960/620]! [&_.stage-window]:top-0 [&_.stage-window]:left-0 [&_.stage-window]:size-full [&_.stage-window]:rounded-none [&_.stage-window]:border-0 [&_.stage-window]:shadow-none";
+  "[&_.stage]:bg-transparent [&_.stage-canvas>div]:aspect-[960/500]! [&_.stage-window]:top-0 [&_.stage-window]:left-0 [&_.stage-window]:size-full [&_.stage-window]:rounded-none [&_.stage-window]:border-0 [&_.stage-window]:shadow-none";
 
 function Card({ feature, wide }: { feature: Feature; wide: boolean }) {
   return (
