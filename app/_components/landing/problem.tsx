@@ -1,25 +1,27 @@
+import type { ReactNode } from "react";
 import { Section } from "./section";
 
+/** One statement under the hero: why the full context matters. */
 export function Problem() {
   return (
-    <Section labelledBy="problem-heading">
-      <div className="grid gap-8 md:grid-cols-12 md:gap-10">
-        <h2
-          id="problem-heading"
-          className="text-[15px] font-medium text-fg md:col-span-3 md:pt-3"
-        >
-          A paper is more than its manuscript
-        </h2>
-        <p className="text-[28px] leading-[1.25] font-medium tracking-[-0.025em] text-pretty text-fg-subtle md:col-span-9 md:text-[44px] md:leading-[1.15] md:tracking-[-0.03em]">
-          The draft lives in one tool, the data sits in a shared drive, the
-          analysis runs on someone&apos;s laptop, and authorship gets settled at
-          the end from memory.{" "}
-          <span className="text-fg">
-            papermache keeps the paper, its data, and its history together from
-            the first draft to publication.
-          </span>
-        </p>
-      </div>
+    <Section
+      labelledBy="problem-heading"
+      // More room from the hero above, less before the features below.
+      className="pt-32! pb-16! md:pt-56! md:pb-24!"
+    >
+      <h2
+        id="problem-heading"
+        className="max-w-[30ch] text-[24px] leading-[1.3] font-medium tracking-[-0.02em] text-pretty text-fg-subtle md:text-[32px] dark:text-fg-muted md:leading-[1.25] md:tracking-[-0.025em]"
+      >
+        {/* Dim throughout; the words that carry the idea in full colour. */}
+        Give your <Lit>agents</Lit> the full <Lit>context</Lit>, including
+        discussions, data and who did what, so they&apos;ll help you do{" "}
+        <Lit>work you&apos;re proud of</Lit>.
+      </h2>
     </Section>
   );
+}
+
+function Lit({ children }: { children: ReactNode }) {
+  return <span className="text-fg">{children}</span>;
 }
