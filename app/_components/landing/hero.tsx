@@ -5,36 +5,38 @@ import { container } from "./section";
 export function Hero() {
   return (
     <section aria-labelledby="hero-heading" className="pt-24 md:pt-40">
-      <div className={`${container} flex flex-col items-center text-center`}>
-        <p className="font-mono text-[12px] tracking-[0.08em] text-fg-muted uppercase">
-          Open research, built together
-        </p>
+      <div
+        className={`${container} grid gap-8 md:grid-cols-2 md:items-start md:gap-24`}
+      >
         <h1
           id="hero-heading"
-          className="display mt-8 max-w-[12ch] text-balance md:max-w-[14ch]"
+          className="max-w-[18ch] text-[36px] leading-[1.06] font-medium tracking-[-0.03em] text-balance md:text-[46px]"
         >
-          The paper, the data, and the credit, in one place.
+          Fully <Whole>open-source,</Whole> <Whole>Apache-licensed</Whole>{" "}
+          research infrastructure
         </h1>
-        <p className="body-large mt-8 max-w-[40ch] text-pretty text-fg-muted md:text-[20px]">
-          papermache is an open-source research bench. Write papers with your
-          co-authors, keep your datasets beside the draft, and publish with every
-          contribution on the record.
-        </p>
-        <div className="mt-11 flex flex-col items-center gap-4">
-          <OpenWaitlistButton size="lg" />
-          <p className="text-[13px] text-fg-muted">
-            Free for individuals, students, and universities.
+        <div className="flex flex-col items-start md:items-end md:justify-self-end md:text-right">
+          <p className="max-w-[42ch] text-[16px] leading-[1.6] text-pretty text-fg-muted">
+            Papermache empowers you to work on groundbreaking research with{" "}
+            <Whole>real-time</Whole> collaboration with human and AI{" "}
+            <Whole>co-authors</Whole>, <Whole>built-in</Whole> data stores right
+            beside your drafts, and <Whole>on-demand</Whole> infrastructure to
+            run your heaviest analysis.
           </p>
+          <OpenWaitlistButton size="sm" className="mt-6" />
         </div>
       </div>
 
-      {/* The product, on a quiet stage. The window keeps desktop
-          proportions (16:10) at every width. */}
-      <div className="mx-auto mt-20 w-full max-w-[1360px] px-3 md:mt-28 md:px-10">
-        <div className="rounded-[20px] bg-subtle p-3 sm:p-6 md:rounded-[28px] md:p-12 lg:p-16">
-          <AppWindow />
-        </div>
+      {/* The product, aligned with the text above. The window keeps
+          desktop proportions (16:10) at every width. */}
+      <div className={`${container} mt-20 md:mt-28`}>
+        <AppWindow />
       </div>
     </section>
   );
+}
+
+/** Keeps a hyphenated word on one line instead of breaking at the hyphen. */
+function Whole({ children }: { children: string }) {
+  return <span className="whitespace-nowrap">{children}</span>;
 }
