@@ -116,6 +116,12 @@
     }
   }
 
+  /* Tailwind's preflight gives buttons the default arrow; use a pointer. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
   :focus-visible {
     outline: none;
     box-shadow: var(--focus-ring);

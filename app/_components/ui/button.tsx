@@ -1,10 +1,10 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from "react";
 
 export type ButtonVariant = "primary" | "secondary";
-export type ButtonSize = "md" | "lg";
+export type ButtonSize = "sm" | "md" | "lg";
 
 const base =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full font-medium tracking-[-0.01em] whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 font-medium tracking-[-0.01em] whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50";
 
 const variants: Record<ButtonVariant, string> = {
   primary: "bg-primary text-on-primary hover:bg-primary-hover",
@@ -13,8 +13,10 @@ const variants: Record<ButtonVariant, string> = {
 };
 
 const sizes: Record<ButtonSize, string> = {
-  md: "h-11 px-5 text-[14px]",
-  lg: "h-12 px-6 text-[15px]",
+  // Draws at 32 px; the transparent ::before keeps the tap target at 44 px.
+  sm: "relative h-8 rounded-[7px] px-3.5 text-[13px] before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-['']",
+  md: "h-11 rounded-full px-5 text-[14px]",
+  lg: "h-12 rounded-full px-6 text-[15px]",
 };
 
 export function buttonClassName(
