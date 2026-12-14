@@ -61,13 +61,13 @@ type AvatarTone = "blue" | "teal" | "pink" | "gloss" | "ink";
 export const people = {
   mildred: {
     initials: "MN",
-    name: "Mildred Nyamweya",
+    name: "Mildred Ng'ang'a",
     tone: "blue",
     photo: "/mock/avatars/mildred.jpg",
   },
   meshach: {
     initials: "MA",
-    name: "Meshach O. Aderele",
+    name: "Meshach Ojo",
     tone: "teal",
     photo: "/mock/avatars/meshach.jpg",
   },

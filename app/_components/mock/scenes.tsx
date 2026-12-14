@@ -285,7 +285,7 @@ export function PublishScene() {
             # Cover crops and soil carbon in smallholder maize systems
           </p>
           <p className="mt-4 text-fg-muted">
-            Nyamweya M., Aderele M. O., Brandt L., Li W.
+            Nyamweya M., Ojo M., Brandt L., Li W.
           </p>
           <p className="mt-4 text-fg">## Abstract</p>
           <p className="mt-2">

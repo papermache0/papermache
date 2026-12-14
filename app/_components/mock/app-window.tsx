@@ -45,12 +45,12 @@ const TITLE =
 const AUTHORS = [
   {
     person: people.mildred,
-    name: "Mildred Nyamweya, MSc",
+    name: "Mildred Ng'ang'a, MSc",
     presence: "online",
   },
   {
     person: people.meshach,
-    name: "Dr. Meshach O. Aderele, PhD",
+    name: "Meshach Ojo, MSc",
     presence: "online",
   },
   { person: people.wen, name: "Dr. Wen Li, PhD", presence: "online" },
@@ -672,7 +672,7 @@ function Editor({
           <span className={`rad-2 ${teal.selection}`}>
             Most trials run for a single season
           </span>
-          <Caret person={people.meshach} label="Dr. Meshach O. Aderele, PhD" />{" "}
+          <Caret person={people.meshach} label="Meshach Ojo, MSc" />{" "}
           and sample only the top 10 cm.
         </p>
       </article>
