@@ -38,7 +38,7 @@ import {
  */
 
 const TITLE =
-  "An emperical study of cover crops and soil carbon in smallholder maize systems";
+  "An empirical study of cover crops and soil carbon in smallholder maize systems";
 
 // Who is in the draft now (online) and who has gone idle (away). Mildred is
 // the viewer; Meshach and Wen are editing; Leo has stepped away.

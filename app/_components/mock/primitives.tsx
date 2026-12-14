@@ -66,7 +66,7 @@ export const people = {
     photo: "/mock/avatars/mildred.jpg",
   },
   meshach: {
-    initials: "MA",
+    initials: "MO",
     name: "Meshach Ojo",
     tone: "teal",
     photo: "/mock/avatars/meshach.jpg",
