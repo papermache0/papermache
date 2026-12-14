@@ -21,17 +21,19 @@ export function Hero() {
         <div className="flex flex-col items-start md:items-end md:justify-self-end md:text-right">
           <p className="max-w-[42ch] text-[16px] leading-[1.6] text-pretty text-fg-muted">
             Papermache empowers you to work on groundbreaking research with{" "}
-            <Whole>real-time</Whole> collaboration with human and AI{" "}
-            <Whole>co-authors</Whole>, <Whole>built-in</Whole> data stores right
-            beside your drafts, and <Whole>on-demand</Whole> infrastructure to
-            run your heaviest analysis.
+            <Whole>real-time</Whole> collaboration for human and agentic{" "}
+            <Whole>co-authors</Whole>, a <Whole>built-in</Whole>{" "}
+            database right beside your draft, and <Whole>on-demand</Whole>{" "}
+            infrastructure to run your heaviest analysis.
           </p>
           <OpenWaitlistButton size="sm" className="mt-6" />
         </div>
       </div>
 
-      {/* The product starts at the text's left edge and runs just past the
-          right of the screen. It keeps desktop proportions (16:10) at every width. */}
+      {
+        /* The product starts at the text's left edge and runs just past the
+          right of the screen. It keeps desktop proportions (16:10) at every width. */
+      }
       <div className={`${container} mt-20 md:mt-28`}>
         <div className="relative w-[calc(100%+(100vw-100%)/2+max(12px,1vw))]">
           <Glow />
