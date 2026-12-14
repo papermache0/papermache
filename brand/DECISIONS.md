@@ -28,3 +28,6 @@ Decided 2026-11-28, updated 2026-11-29 and 2026-12-13.
 - **Adaptive logos:** `papermache-lockup-adaptive.svg` and `papermache-wordmark-adaptive.svg` turn their navy parts Gesso in dark mode. The site uses these.
 - **Still no gradients.** Considered for the hero and declined. *Superseded: see the hero glow below.*
 - **Hero glow and glass:** the hero product window sits in a frosted glass frame, with a soft blurred glow of Tissue Blue and Tissue Teal behind it that spills onto the page. This is the one place a glow is used.
+- **Tissue Pink:** added `tissue-pink` (#E3A9C4), a pastel in the same family as Tissue Blue and Tissue Teal, so a third collaborator's caret and name flag can be told apart. Like the other tissue colours it's never used for text or large fills.
+- **Collaborator name flags:** a large, fully rounded pill of frosted glass, like the window frame, tinted with the collaborator's tissue colour. The viewer's pointer label ("You") and co-authors' caret flags share this style. A caret's flag hangs below it, so it never covers the line above.
+- **Presence dots:** `online` (#3DBE7A) and `away` (#E8B84A), a small dot on an author's avatar for in the draft now or on it but idle. Used only for these dots.

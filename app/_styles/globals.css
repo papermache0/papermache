@@ -42,6 +42,9 @@
   /* Accents: marks inside the product only. Same in both themes. */
   --color-tissue-blue: var(--tissue-blue);
   --color-tissue-teal: var(--tissue-teal);
+  --color-tissue-pink: var(--tissue-pink);
+  --color-online: var(--online);
+  --color-away: var(--away);
   --color-glue-gloss: var(--glue-gloss);
   --color-ink-navy: var(--ink-navy);
   --color-gesso: var(--gesso);

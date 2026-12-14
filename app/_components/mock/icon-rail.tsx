@@ -46,7 +46,7 @@ export function IconRail() {
         </span>
       ))}
       <span className="mt-auto">
-        <Avatar person={people.amara} size={30} />
+        <Avatar person={people.mildred} size={30} />
       </span>
     </aside>
   );

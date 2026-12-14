@@ -1,13 +1,21 @@
-import type { ReactNode } from "react";
+"use client";
+
+import {
+  AnimatePresence,
+  motion,
+  useInView,
+  useReducedMotion,
+} from "motion/react";
+import type { ReactNode, RefObject } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CloudCheckIcon } from "../icons/animated/cloud-check";
 import { PanelRightDockIcon } from "../icons/animated/panel-right-dock";
 import { IconRail } from "./icon-rail";
 import { MotionPreference } from "./motion-preference";
 import {
-  AvatarStack,
+  Avatar,
   Caret,
   cursorTones,
-  Dot,
   Glyph,
   MockCanvas,
   people,
@@ -16,34 +24,425 @@ import {
 /*
  * The hero illustration: papermache at desktop size (1440 x 900), inside
  * a thin frosted glass frame that also holds the icon rail. One paper open
- * in the editor with two co-authors in it, and the viewer's private
+ * in the editor with a co-author in it, and the viewer's private
  * scratchpad beside it. Inside the window, groups are set apart by space and
  * tone, not lines; only the chart in the article has a border.
+ *
+ * Once it scrolls into view it plays a short scene on a loop: the viewer's
+ * pointer moves to the gap above the introduction, clicks "Insert the
+ * abstract", the abstract writes itself in, the viewer reads it, ticks the
+ * matching item in the scratchpad and types a new idea there. Meanwhile Wen
+ * Li types into the introduction at a human pace, typos and all. After a
+ * pause the page resets and the scene plays again. Visitors who prefer
+ * reduced motion see the finished state.
  */
 
-const TITLE = "Cover crops and soil carbon in smallholder maize systems";
+const TITLE =
+  "An emperical study of cover crops and soil carbon in smallholder maize systems";
+
+// Who is in the draft now (online) and who has gone idle (away). Mildred is
+// the viewer; Meshach and Wen are editing; Leo has stepped away.
+const AUTHORS = [
+  {
+    person: people.mildred,
+    name: "Mildred Nyamweya, MSc",
+    presence: "online",
+  },
+  {
+    person: people.meshach,
+    name: "Dr. Meshach O. Aderele, PhD",
+    presence: "online",
+  },
+  { person: people.wen, name: "Dr. Wen Li, PhD", presence: "online" },
+  { person: people.leo, name: "Prof. Leo Brandt, PhD", presence: "away" },
+] as const;
+
+const ABSTRACT =
+  "We measured soil organic carbon in 48 paired plots across three districts over three seasons, comparing maize grown with and without a legume cover crop. Plots under a cover crop held more carbon at every depth, with the largest gain in the top 10 cm. The effect held in every district but was smaller below 20 cm, where three seasons may be too short to see change.";
+const ABSTRACT_WORDS = ABSTRACT.split(" ");
+
+/** A step of someone typing: keys, backspaces, or a pause to think. */
+type Keystroke = { type: string } | { back: number } | { pause: number };
+type Frame = { text: string; wait: number };
+
+/**
+ * Expands a typing script into the text after each key and the wait before
+ * it. `pace` is the average ms per key; each key varies around it, the same
+ * way every run, so typing looks human but stays predictable.
+ */
+function keystrokes(script: Keystroke[], pace: number): Frame[] {
+  const frames: Frame[] = [];
+  let text = "";
+  let carry = 0;
+  const vary = (i: number) => {
+    const n = Math.sin(i * 12.9898) * 43758.5453;
+    return 0.55 + 0.9 * (n - Math.floor(n));
+  };
+  for (const step of script) {
+    if ("pause" in step) {
+      carry += step.pause;
+    } else if ("type" in step) {
+      for (const char of step.type) {
+        text += char;
+        frames.push({ text, wait: carry + pace * vary(frames.length) });
+        carry = 0;
+      }
+    } else {
+      for (let i = 0; i < step.back; i++) {
+        text = text.slice(0, -1);
+        frames.push({ text, wait: carry + pace * 0.5 });
+        carry = 0;
+      }
+    }
+  }
+  return frames;
+}
+
+// Wen Li, adding to the end of the introduction's first paragraph.
+const WEN_TYPING = keystrokes(
+  [
+    { pause: 1600 },
+    { type: " Restoring even part of that carbon could" },
+    { pause: 500 },
+    { back: 5 },
+    { type: "would offset a large share of farm emisi" },
+    { pause: 400 },
+    { back: 2 },
+    { type: "ssions." },
+    { pause: 2600 },
+    { type: " The open question is how fsat" },
+    { pause: 450 },
+    { back: 3 },
+    { type: "ast, and how deep." },
+  ],
+  115,
+);
+
+// The viewer, adding an idea to the scratchpad.
+const IDEA_TYPING = keystrokes(
+  [
+    { pause: 300 },
+    { type: "Reuse the abstarct" },
+    { pause: 400 },
+    { back: 4 },
+    { type: "ract for the funder update." },
+  ],
+  95,
+);
+
+/**
+ * Plays a typing script while `active`, and clears it when not. Reports the
+ * text so far and whether the script has finished.
+ */
+function useTyping(frames: Frame[], active: boolean) {
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    if (!active) {
+      const timer = setTimeout(() => setIndex(0), 0);
+      return () => clearTimeout(timer);
+    }
+    let i = 0;
+    let timer: ReturnType<typeof setTimeout>;
+    const next = () => {
+      setIndex(i);
+      if (i >= frames.length) return;
+      timer = setTimeout(() => {
+        i += 1;
+        next();
+      }, frames[i].wait);
+    };
+    timer = setTimeout(next, 0);
+    return () => clearTimeout(timer);
+  }, [frames, active]);
+  return {
+    text: active && index > 0 ? frames[index - 1].text : "",
+    done: active && index >= frames.length,
+  };
+}
+
+/** Where the scene is. Each step follows the one before it. */
+type Phase =
+  | "idle" // waiting to start
+  | "approach" // pointer moving to the gap
+  | "offer" // "Insert the abstract" is showing
+  | "hover" // the pointer is over it
+  | "press" // the button is being clicked
+  | "writing" // the abstract is streaming in
+  | "written" // reading it, then moving to the scratchpad
+  | "ticked" // the to-do is checked; moving to the ideas
+  | "noting" // typing a new idea
+  | "noted" // done; holding before the reset
+  | "resetting"; // everything typed fades out before the next run
+
+const ORDER: Phase[] = [
+  "idle",
+  "approach",
+  "offer",
+  "hover",
+  "press",
+  "writing",
+  "written",
+  "ticked",
+  "noting",
+  "noted",
+  "resetting",
+];
+
+/** Whether `phase` is at or past `from`, and not past `to`. */
+function between(phase: Phase, from: Phase, to: Phase) {
+  const i = ORDER.indexOf(phase);
+  return i >= ORDER.indexOf(from) && i <= ORDER.indexOf(to);
+}
+
+type Point = { x: number; y: number; visible: boolean };
+
+/** How long a pointer move takes, in seconds: an unhurried hand. */
+const MOVE = 1.5;
 
 export function AppWindow() {
+  const windowRef = useRef<HTMLDivElement>(null);
+  const slotRef = useRef<HTMLDivElement>(null);
+  const todoRef = useRef<HTMLSpanElement>(null);
+  const ideasRef = useRef<HTMLUListElement>(null);
+  const reduceMotion = useReducedMotion();
+  const inView = useInView(windowRef, { once: true, amount: 0.6 });
+
+  const [run, setRun] = useState(0);
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [wordCount, setWordCount] = useState(0);
+  const [pointer, setPointer] = useState<Point | null>(null);
+  // Counts clicks, so the pointer can dip each time.
+  const [clicks, setClicks] = useState(0);
+
+  // Reduced motion: no scene, just the finished state.
+  const shown: Phase = reduceMotion ? "noted" : phase;
+  const shownWords = reduceMotion ? ABSTRACT_WORDS.length : wordCount;
+
+  // Wen types from the start of each run; the viewer's idea once the
+  // to-do is ticked.
+  const wen = useTyping(WEN_TYPING, between(phase, "approach", "noted"));
+  const idea = useTyping(IDEA_TYPING, between(phase, "noting", "noted"));
+  const wenText = reduceMotion ? WEN_TYPING.at(-1)!.text : wen.text;
+  const ideaText = reduceMotion ? IDEA_TYPING.at(-1)!.text : idea.text;
+
+  /** A visible point inside an element, relative to the window. */
+  function pointIn(
+    ref: RefObject<HTMLElement | null>,
+    fx: number,
+    fy: number,
+  ): Point | null {
+    const frame = windowRef.current?.getBoundingClientRect();
+    const target = ref.current?.getBoundingClientRect();
+    if (!frame || !target) return null;
+    return {
+      x: target.left - frame.left + target.width * fx,
+      y: target.top - frame.top + target.height * fy,
+      visible: true,
+    };
+  }
+
+  // Up to the click. Starts again each run.
+  useEffect(() => {
+    if (!inView || reduceMotion) return;
+    const frame = windowRef.current?.getBoundingClientRect();
+    if (!frame) return;
+    const timers = [
+      // Place the pointer low on the page while hidden, then show it.
+      setTimeout(() => {
+        setPointer({
+          x: frame.width * 0.72,
+          y: frame.height * 0.85,
+          visible: false,
+        });
+        setPhase("approach");
+      }, 600),
+      setTimeout(() => setPointer((p) => p && { ...p, visible: true }), 700),
+      setTimeout(() => setPointer(pointIn(slotRef, 0.5, 0.5)), 1300),
+      // The button shows as the pointer nears the gap.
+      setTimeout(() => setPhase("offer"), 2300),
+      // The pointer arrives over the button, which fills as on hover.
+      setTimeout(() => setPhase("hover"), 2700),
+      setTimeout(() => {
+        setPhase("press");
+        setClicks((n) => n + 1);
+      }, 3500),
+      setTimeout(() => setPhase("writing"), 3800),
+      // Step out of the way into the margin while the abstract writes.
+      setTimeout(() => setPointer(pointIn(slotRef, -0.14, 0.5)), 4200),
+    ];
+    return () => timers.forEach(clearTimeout);
+  }, [inView, reduceMotion, run]);
+
+  // Stream the abstract in, a word at a time.
+  useEffect(() => {
+    if (phase !== "writing") return;
+    const interval = setInterval(() => {
+      setWordCount((count) => {
+        if (count + 1 >= ABSTRACT_WORDS.length) {
+          clearInterval(interval);
+          setPhase("written");
+        }
+        return Math.min(count + 1, ABSTRACT_WORDS.length);
+      });
+    }, 40);
+    return () => clearInterval(interval);
+  }, [phase]);
+
+  // Read it, then over to the scratchpad to tick the to-do.
+  useEffect(() => {
+    if (phase !== "written") return;
+    const timers = [
+      setTimeout(() => setPointer(pointIn(todoRef, 0.5, 0.5)), 3500),
+      setTimeout(
+        () => {
+          setPhase("ticked");
+          setClicks((n) => n + 1);
+        },
+        3500 + MOVE * 1000 + 300,
+      ),
+    ];
+    return () => timers.forEach(clearTimeout);
+  }, [phase]);
+
+  // Down to the ideas: click below the last one and type a new one, with
+  // the pointer moved just aside.
+  useEffect(() => {
+    if (phase !== "ticked") return;
+    const timers = [
+      setTimeout(() => setPointer(pointIn(ideasRef, 0.3, 1.25)), 1000),
+      setTimeout(
+        () => {
+          setPhase("noting");
+          setClicks((n) => n + 1);
+        },
+        1000 + MOVE * 1000 + 200,
+      ),
+    ];
+    return () => timers.forEach(clearTimeout);
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase !== "noting") return;
+    const timer = setTimeout(
+      () => setPointer(pointIn(ideasRef, 0.8, 1.9)),
+      500,
+    );
+    return () => clearTimeout(timer);
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase === "noting" && idea.done) {
+      const timer = setTimeout(() => setPhase("noted"), 600);
+      return () => clearTimeout(timer);
+    }
+  }, [phase, idea.done]);
+
+  // The pointer leaves; after a pause the page resets and the scene loops.
+  useEffect(() => {
+    if (phase === "noted") {
+      const timers = [
+        setTimeout(
+          () => setPointer((p) => p && { ...p, visible: false }),
+          1000,
+        ),
+        setTimeout(() => setPhase("resetting"), 4500),
+      ];
+      return () => timers.forEach(clearTimeout);
+    }
+    if (phase === "resetting") {
+      const timer = setTimeout(() => {
+        setWordCount(0);
+        setPhase("idle");
+        setRun((n) => n + 1);
+      }, 700);
+      return () => clearTimeout(timer);
+    }
+  }, [phase]);
+
   return (
     <MockCanvas width={1440} height={900}>
       <MotionPreference>
         {/* The frame: translucent and blurred, so the glow behind it shows
           through as frosted glass. Thin on three sides; the icon rail sets
           its width on the left. */}
-        <div className="absolute inset-0 flex rad-20 border border-[rgb(255_255_255/0.7)] bg-[rgb(255_255_255/0.35)] py-1.5 pr-1.5 shadow-[inset_0_1px_0_rgb(255_255_255/0.6),0_30px_80px_-30px_rgb(0_0_0/0.25)] backdrop-blur-2xl backdrop-saturate-150 dark:border-[rgb(255_255_255/0.12)] dark:bg-[rgb(255_255_255/0.05)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_30px_80px_-30px_rgb(0_0_0/0.9)]">
+        <div
+          ref={windowRef}
+          className="absolute inset-0 flex rad-20 border border-[rgb(255_255_255/0.7)] bg-[rgb(255_255_255/0.35)] py-1.5 pr-1.5 shadow-[inset_0_1px_0_rgb(255_255_255/0.6),0_30px_80px_-30px_rgb(0_0_0/0.25)] backdrop-blur-2xl backdrop-saturate-150 dark:border-[rgb(255_255_255/0.12)] dark:bg-[rgb(255_255_255/0.05)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_30px_80px_-30px_rgb(0_0_0/0.9)]"
+        >
           <IconRail />
           <div className="flex min-w-0 flex-1 overflow-hidden rad-14 bg-surface">
             <div className="flex min-w-0 flex-1 flex-col">
               <TitleBar />
               <Tabs />
-              <Editor />
+              <Editor
+                phase={shown}
+                wordCount={shownWords}
+                wenText={wenText}
+                slotRef={slotRef}
+              />
             </div>
             {/* Runs the full height of the window, beside everything else. */}
-            <Scratchpad />
+            <Scratchpad
+              abstractDone={between(shown, "ticked", "noted")}
+              todoRef={todoRef}
+              idea={
+                between(shown, "noting", "resetting")
+                  ? { text: ideaText, typing: shown === "noting" }
+                  : null
+              }
+              fading={shown === "resetting"}
+              ideasRef={ideasRef}
+            />
           </div>
+          <Pointer at={pointer} clicks={clicks} />
         </div>
       </MotionPreference>
     </MockCanvas>
+  );
+}
+
+/** The viewer's mouse pointer, labelled "You". */
+function Pointer({ at, clicks }: { at: Point | null; clicks: number }) {
+  return (
+    <motion.div
+      className="pointer-events-none absolute top-0 left-0 z-10"
+      initial={false}
+      animate={
+        at ? { x: at.x, y: at.y, opacity: at.visible ? 1 : 0 } : { opacity: 0 }
+      }
+      // Hidden, it jumps to its next start; shown, it glides there.
+      transition={{
+        duration: at?.visible ? MOVE : 0,
+        ease: [0.45, 0, 0.15, 1],
+        opacity: { duration: 0.4 },
+      }}
+    >
+      {/* Remounts on each click, so it dips and springs back. */}
+      <motion.div
+        key={clicks}
+        initial={{ scale: clicks ? 0.85 : 1 }}
+        animate={{ scale: 1 }}
+        transition={{ duration: 0.25, ease: "easeOut" }}
+        className="origin-top-left"
+      >
+        <svg
+          viewBox="0 0 16 16"
+          className="size-6 drop-shadow-[0_1px_2px_rgb(0_0_0/0.3)]"
+        >
+          <path
+            d="M2 1.5l11 6.2-4.9 1.2-2.4 4.6z"
+            className="fill-ink-navy stroke-[#FFFFFF]"
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+          />
+        </svg>
+        <span
+          className={`mt-0.5 ml-5 inline-block rounded-full px-3 py-1.5 fs-13 leading-none font-medium ${cursorTones.blue.flag}`}
+        >
+          You
+        </span>
+      </motion.div>
+    </motion.div>
   );
 }
 
@@ -64,14 +463,16 @@ function TitleBar() {
 }
 
 // The writing first, then what it rests on (data, code, sources), then
-// its record, then the rules that govern it.
-const TABS: { label: string; indicator?: ReactNode }[] = [
+// the conversation about it, then its record, then everything else (settings, contributors, publishing)
+// under More.
+const TABS: { label: string; indicator?: ReactNode; unread?: boolean }[] = [
   { label: "Paper" },
   { label: "Database", indicator: <Doughnut used={0.32} /> },
   { label: "Scripts", indicator: <Count n={7} /> },
   { label: "References", indicator: <Count n={42} /> },
+  { label: "Discussions", indicator: <Count n={438} />, unread: true },
   { label: "History" },
-  { label: "Settings" },
+  { label: "More" },
 ];
 
 /**
@@ -82,12 +483,12 @@ const TABS: { label: string; indicator?: ReactNode }[] = [
 function Tabs() {
   return (
     <div className="flex flex-none items-center gap-1.5 px-5 pt-1 pb-3">
-      {TABS.map(({ label, indicator }) => {
+      {TABS.map(({ label, indicator, unread }) => {
         const selected = label === "Paper";
         return (
           <span
             key={label}
-            className={`flex h-7 items-center gap-2 rad-7 border px-3 fs-13 leading-none ${
+            className={`relative flex h-7 items-center gap-2 rad-7 border px-3 fs-13 leading-none ${
               selected
                 ? "border-fg/10 bg-fg/10 font-medium text-fg"
                 : "border-fg/5 bg-fg/4 text-fg-muted"
@@ -95,6 +496,10 @@ function Tabs() {
           >
             {label}
             {indicator}
+            {/* Unread messages: a dot on the corner, like the bell's. */}
+            {unread && (
+              <span className="absolute -top-1 -right-1 size-2.5 rounded-full bg-tissue-blue ring-2 ring-surface" />
+            )}
           </span>
         );
       })}
@@ -136,64 +541,139 @@ function Count({ n }: { n: number }) {
   );
 }
 
-function Editor() {
-  const blue = cursorTones.blue;
+function Editor({
+  phase,
+  wordCount,
+  wenText,
+  slotRef,
+}: {
+  phase: Phase;
+  wordCount: number;
+  wenText: string;
+  slotRef: RefObject<HTMLDivElement | null>;
+}) {
+  const teal = cursorTones.teal;
+  const offering = phase === "offer" || phase === "hover" || phase === "press";
+  const hasAbstract = between(phase, "writing", "noted");
   return (
     <main className="relative min-w-0 overflow-hidden">
       <article className="mx-auto w-[calc(var(--u)*640)] pt-10">
         <div className="flex items-center gap-3">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-fg/8 px-2.5 py-1 fs-12 leading-none text-fg-muted">
-            <Dot className="bg-fg-subtle" />
-            Private draft
+          <span className="fs-12 font-medium tracking-[0.06em] text-fg-subtle">
+            DRAFT-260034
           </span>
-          <span className="fs-12 font-medium tracking-[0.06em] text-fg-subtle uppercase">
-            Draft 4
+          <span className="rounded-full bg-fg/8 px-2.5 py-1 fs-12 leading-none text-fg-muted">
+            Private
           </span>
         </div>
         <h1 className="mt-3 fs-32 leading-[1.12] font-medium tracking-[-0.025em] text-fg">
           {TITLE}
         </h1>
-        <div className="mt-5 flex items-center gap-3 text-fg-muted">
-          <AvatarStack
-            list={[people.amara, people.kwame, people.leo, people.wen]}
-            size={20}
-          />
-          <span>Okafor, Mensah, Brandt, Li</span>
+        {/* Each author with their own avatar, which also sets the names
+            apart. */}
+        <ul className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-fg-muted">
+          {AUTHORS.map(({ person, name, presence }) => (
+            <li key={name} className="flex items-center gap-2">
+              <Avatar person={person} size={20} presence={presence} />
+              {name}
+            </li>
+          ))}
+        </ul>
+
+        {/* The gap where the abstract goes. */}
+        <div ref={slotRef} className="mt-8 min-h-10">
+          <AnimatePresence>
+            {offering && (
+              <motion.div
+                key="insert"
+                initial={{ opacity: 0, y: 4 }}
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                  scale: phase === "press" ? 0.98 : 1,
+                }}
+                exit={{ opacity: 0, transition: { duration: 0.15 } }}
+                transition={{ duration: 0.3 }}
+                className={`mx-auto flex h-7 w-[88%] items-center justify-center gap-2 rad-7 fs-13 font-medium text-fg transition-colors ${
+                  phase === "press"
+                    ? "bg-fg/10"
+                    : phase === "hover"
+                      ? "bg-fg/5"
+                      : ""
+                }`}
+              >
+                <Glyph name="sparkle" className="size-4" />
+                Insert the abstract
+              </motion.div>
+            )}
+          </AnimatePresence>
+          <AnimatePresence>
+            {hasAbstract && (
+              // Generated, so it sits in its own container that can be
+              // regenerated.
+              <motion.section
+                key="abstract"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.4 }}
+                className="rad-12 bg-fg/4 px-6 pt-4 pb-5"
+              >
+                <div className="flex items-center justify-between">
+                  <h2 className="fs-18 font-medium tracking-[-0.01em] text-fg">
+                    Abstract
+                  </h2>
+                  <span className="-mr-2.5 flex h-7 items-center gap-1.5 rad-7 px-2.5 fs-12 text-fg-muted">
+                    <Glyph name="sparkle" className="size-3.5" />
+                    Regenerate
+                  </span>
+                </div>
+                <p className="mt-2 fs-15 leading-[1.9] text-fg/85">
+                  {ABSTRACT_WORDS.slice(0, wordCount).join(" ")}
+                  {phase === "writing" && (
+                    <span className="ml-0.5 inline-block h-[1.1em] w-[calc(var(--u)*2)] translate-y-[0.2em] animate-pulse bg-fg" />
+                  )}
+                </p>
+              </motion.section>
+            )}
+          </AnimatePresence>
         </div>
 
-        <h2 className="mt-12 fs-18 font-medium tracking-[-0.01em] text-fg">
-          2.3 Soil sampling
+        <h2 className="mt-8 fs-18 font-medium tracking-[-0.01em] whitespace-pre text-fg">
+          {"1.  Introduction"}
         </h2>
         <p className="mt-3 fs-15 leading-[1.9] text-fg/85">
-          We took paired cores from 48 plots across three districts at the end
-          of the 2025 long rains. Each core was split into 0 to 10, 10 to 20,
-          and 20 to 30 cm depths, air-dried, and sieved to 2 mm.{" "}
-          <span className={`rad-2 ${blue.selection}`}>
-            Bulk density was measured on a separate intact core
+          Soils hold more carbon than the atmosphere and all plant life
+          combined, and small changes in how farmland is managed can move a
+          great deal of it. Across sub-Saharan Africa, most maize is grown on
+          plots of under two hectares, where residue is grazed or burned and
+          soil carbon has fallen for decades.
+          {/* Wen Li, typing here now. */}
+          <span
+            className={`transition-opacity duration-500 ${
+              phase === "resetting" ? "opacity-0" : ""
+            }`}
+          >
+            {wenText}
           </span>
-          <Caret person={people.amara} /> from each plot.
-        </p>
-        <p className="mt-4 fs-15 leading-[1.9] text-fg/85">
-          Raw measurements are in{" "}
-          <span className="inline-flex translate-y-[calc(var(--u)*-1)] items-center gap-1 rad-6 bg-subtle px-1.5 py-0.5 font-mono fs-12 text-fg">
-            <Glyph name="file" className="size-3" />
-            soil_cores_2026.csv
-          </span>{" "}
-          in this paper&apos;s database. We report organic carbon stocks on an
-          equivalent soil mass basis
-          <Caret person={people.kwame} /> to avoid bias from tillage.
+          <Caret person={people.wen} label="Dr. Wen Li, PhD" />
         </p>
 
-        <figure className="mt-9 rad-12 border border-line p-6">
+        <figure className="mt-7 rad-12 border border-line p-6">
           <Chart />
           <figcaption className="mt-4 fs-12 text-fg-muted">
-            Figure 2. Soil organic carbon, 0 to 30 cm, by treatment and year.
+            Figure 1. Soil organic carbon, 0 to 30 cm, by treatment and year.
           </figcaption>
         </figure>
 
-        <p className="mt-8 fs-15 leading-[1.9] text-fg/85">
-          Plots under a cover crop held more carbon in every district, with the
-          largest gain in the top 10 cm.
+        <p className="mt-7 fs-15 leading-[1.9] text-fg/85">
+          Cover crops return residue to the soil at little cost, but evidence
+          from smallholder systems is thin.{" "}
+          <span className={`rad-2 ${teal.selection}`}>
+            Most trials run for a single season
+          </span>
+          <Caret person={people.meshach} label="Dr. Meshach O. Aderele, PhD" />{" "}
+          and sample only the top 10 cm.
         </p>
       </article>
     </main>
@@ -210,7 +690,7 @@ function Chart() {
     [43, 71],
   ];
   return (
-    <div className="flex h-36 items-end gap-8 border-b border-line px-2">
+    <div className="flex h-48 items-end gap-8 border-b border-line px-2">
       {bars.map(([before, after], index) => (
         <div
           key={index}
@@ -228,13 +708,26 @@ function Chart() {
 }
 
 /** The person's private notes for this paper, beside the draft. */
-function Scratchpad() {
+function Scratchpad({
+  abstractDone,
+  todoRef,
+  idea,
+  fading,
+  ideasRef,
+}: {
+  abstractDone: boolean;
+  todoRef: RefObject<HTMLSpanElement | null>;
+  /** The idea the viewer is adding, if they have started. */
+  idea: { text: string; typing: boolean } | null;
+  fading: boolean;
+  ideasRef: RefObject<HTMLUListElement | null>;
+}) {
   const todos = [
     { text: "Check bulk density outliers in plots 31 to 34", done: true },
     { text: "Send Leo the updated plot_metadata.xlsx", done: true },
-    { text: "Ask Kwame if the 2024 cores used the same sieve", done: false },
+    { text: "Add the abstract", done: abstractDone, target: true },
+    { text: "Ask Meshach if the 2024 cores used the same sieve", done: false },
     { text: "Rerun the bootstrap with 20,000 resamples", done: false },
-    { text: "Cut the abstract to 200 words", done: false },
   ];
   return (
     // Part of the editor, full height and flush to its edges; only the
@@ -257,7 +750,8 @@ function Scratchpad() {
             {todos.map((todo) => (
               <li key={todo.text} className="flex gap-2.5 leading-[1.45]">
                 <span
-                  className={`mt-0.5 flex size-4 flex-none items-center justify-center rad-4 ${
+                  ref={todo.target ? todoRef : undefined}
+                  className={`mt-0.5 flex size-4 flex-none items-center justify-center rad-4 transition-colors ${
                     todo.done ? "bg-fg text-page" : "bg-fg/8"
                   }`}
                 >
@@ -291,9 +785,25 @@ function Scratchpad() {
         </NoteGroup>
 
         <NoteGroup label="Ideas">
-          <ul className="flex list-disc flex-col gap-1.5 pl-4 marker:text-fg-subtle">
-            <li>Figure 2 might read better as a slope chart.</li>
+          <ul
+            ref={ideasRef}
+            className="flex list-disc flex-col gap-1.5 pl-4 marker:text-fg-subtle"
+          >
+            <li>Figure 1 might read better as a slope chart.</li>
             <li>A map of the 48 plots for the supplement.</li>
+            {idea && (
+              <li
+                className={`transition-opacity duration-500 ${
+                  fading ? "opacity-0" : ""
+                }`}
+              >
+                {idea.text}
+                {/* The viewer's own text caret: no name flag. */}
+                {idea.typing && (
+                  <span className="ml-px inline-block h-[1.1em] w-[calc(var(--u)*2)] translate-y-[0.2em] animate-pulse bg-tissue-blue" />
+                )}
+              </li>
+            )}
           </ul>
           <p className="mt-3 inline-block rad-6 bg-fg/6 px-2 py-1 font-mono fs-12 text-fg">
             stock = BD × SOC × depth × 10
