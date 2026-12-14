@@ -1,7 +1,7 @@
 "use client";
 
 import { BellIcon } from "../icons/animated/bell";
-import { DatabaseBackupIcon } from "../icons/animated/database-backup";
+import { FolderIcon } from "../icons/animated/folder";
 import { LayersIcon } from "../icons/animated/layers";
 import { SearchIcon } from "../icons/animated/search";
 import { SettingsIcon } from "../icons/animated/settings";
@@ -13,7 +13,8 @@ const icon = "size-5 [&>svg]:size-full";
 
 const items = [
   { label: "Papers", Icon: LayersIcon, active: true },
-  { label: "Data", Icon: DatabaseBackupIcon },
+  // The organisation's shared storage, so a folder rather than a database.
+  { label: "Data", Icon: FolderIcon },
   { label: "Notifications", Icon: BellIcon, badge: true },
   { label: "Search", Icon: SearchIcon },
   { label: "Settings", Icon: SettingsIcon },

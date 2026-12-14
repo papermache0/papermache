@@ -42,7 +42,7 @@ const TITLE =
 
 // Who is in the draft now (online) and who has gone idle (away). Mildred is
 // the viewer; Meshach and Wen are editing; Leo has stepped away.
-const AUTHORS = [
+export const AUTHORS = [
   {
     person: people.mildred,
     name: "Mildred Ng'ang'a, MSc",
@@ -59,18 +59,18 @@ const AUTHORS = [
 
 const ABSTRACT =
   "We measured soil organic carbon in 48 paired plots across three districts over three seasons, comparing maize grown with and without a legume cover crop. Plots under a cover crop held more carbon at every depth, with the largest gain in the top 10 cm. The effect held in every district but was smaller below 20 cm, where three seasons may be too short to see change.";
-const ABSTRACT_WORDS = ABSTRACT.split(" ");
+export const ABSTRACT_WORDS = ABSTRACT.split(" ");
 
 /** A step of someone typing: keys, backspaces, or a pause to think. */
-type Keystroke = { type: string } | { back: number } | { pause: number };
-type Frame = { text: string; wait: number };
+export type Keystroke = { type: string } | { back: number } | { pause: number };
+export type Frame = { text: string; wait: number };
 
 /**
  * Expands a typing script into the text after each key and the wait before
  * it. `pace` is the average ms per key; each key varies around it, the same
  * way every run, so typing looks human but stays predictable.
  */
-function keystrokes(script: Keystroke[], pace: number): Frame[] {
+export function keystrokes(script: Keystroke[], pace: number): Frame[] {
   const frames: Frame[] = [];
   let text = "";
   let carry = 0;
@@ -99,7 +99,7 @@ function keystrokes(script: Keystroke[], pace: number): Frame[] {
 }
 
 // Wen Li, adding to the end of the introduction's first paragraph.
-const WEN_TYPING = keystrokes(
+export const WEN_TYPING = keystrokes(
   [
     { pause: 1600 },
     { type: " Restoring even part of that carbon could" },
@@ -134,7 +134,7 @@ const IDEA_TYPING = keystrokes(
  * Plays a typing script while `active`, and clears it when not. Reports the
  * text so far and whether the script has finished.
  */
-function useTyping(frames: Frame[], active: boolean) {
+export function useTyping(frames: Frame[], active: boolean) {
   const [index, setIndex] = useState(0);
   useEffect(() => {
     if (!active) {
@@ -194,10 +194,10 @@ function between(phase: Phase, from: Phase, to: Phase) {
   return i >= ORDER.indexOf(from) && i <= ORDER.indexOf(to);
 }
 
-type Point = { x: number; y: number; visible: boolean };
+export type Point = { x: number; y: number; visible: boolean };
 
 /** How long a pointer move takes, in seconds: an unhurried hand. */
-const MOVE = 1.5;
+export const MOVE = 1.5;
 
 export function AppWindow() {
   const windowRef = useRef<HTMLDivElement>(null);
@@ -402,7 +402,7 @@ export function AppWindow() {
 }
 
 /** The viewer's mouse pointer, labelled "You". */
-function Pointer({ at, clicks }: { at: Point | null; clicks: number }) {
+export function Pointer({ at, clicks }: { at: Point | null; clicks: number }) {
   return (
     <motion.div
       className="pointer-events-none absolute top-0 left-0 z-10"
@@ -446,7 +446,12 @@ function Pointer({ at, clicks }: { at: Point | null; clicks: number }) {
   );
 }
 
-function TitleBar() {
+/**
+ * The breadcrumb strip. `scratchpad` adds the scratchpad's toggle at the
+ * right end, for when the scratchpad is closed: it belongs to the page,
+ * not to any tab.
+ */
+export function TitleBar({ scratchpad = false }: { scratchpad?: boolean }) {
   return (
     <div className="flex h-13 flex-none items-center gap-6 px-5 pt-1">
       <div className="flex min-w-0 flex-1 items-center gap-2.5 text-fg-muted">
@@ -458,6 +463,11 @@ function TitleBar() {
         {/* Saved to the cloud: an icon, no label. */}
         <CloudCheckIcon className="size-4.5 text-fg-subtle [&>svg]:size-full" />
       </div>
+      {scratchpad && (
+        <span className="-mr-2 flex size-9 flex-none items-center justify-center rad-8 text-fg-muted">
+          <PanelRightDockIcon className="size-4.5 [&>svg]:size-full" />
+        </span>
+      )}
     </div>
   );
 }
@@ -480,14 +490,15 @@ const TABS: { label: string; indicator?: ReactNode; unread?: boolean }[] = [
  * colour and a faint border. The selected tab (Paper) doubles the fill and
  * strengthens its text.
  */
-function Tabs() {
+export function Tabs({ current = "Paper" }: { current?: string }) {
   return (
     <div className="flex flex-none items-center gap-1.5 px-5 pt-1 pb-3">
       {TABS.map(({ label, indicator, unread }) => {
-        const selected = label === "Paper";
+        const selected = label === current;
         return (
           <span
             key={label}
+            data-tab={label}
             className={`relative flex h-7 items-center gap-2 rad-7 border px-3 fs-13 leading-none ${
               selected
                 ? "border-fg/10 bg-fg/10 font-medium text-fg"
@@ -497,7 +508,7 @@ function Tabs() {
             {label}
             {indicator}
             {/* Unread messages: a dot on the corner, like the bell's. */}
-            {unread && (
+            {unread && !selected && (
               <span className="absolute -top-1 -right-1 size-2.5 rounded-full bg-tissue-blue ring-2 ring-surface" />
             )}
           </span>
@@ -541,7 +552,7 @@ function Count({ n }: { n: number }) {
   );
 }
 
-function Editor({
+export function Editor({
   phase,
   wordCount,
   wenText,
@@ -642,7 +653,7 @@ function Editor({
         <h2 className="mt-8 fs-18 font-medium tracking-[-0.01em] whitespace-pre text-fg">
           {"1.  Introduction"}
         </h2>
-        <p className="mt-3 fs-15 leading-[1.9] text-fg/85">
+        <p data-focus="intro" className="mt-3 fs-15 leading-[1.9] text-fg/85">
           Soils hold more carbon than the atmosphere and all plant life
           combined, and small changes in how farmland is managed can move a
           great deal of it. Across sub-Saharan Africa, most maize is grown on
@@ -672,8 +683,8 @@ function Editor({
           <span className={`rad-2 ${teal.selection}`}>
             Most trials run for a single season
           </span>
-          <Caret person={people.meshach} label="Meshach Ojo, MSc" />{" "}
-          and sample only the top 10 cm.
+          <Caret person={people.meshach} label="Meshach Ojo, MSc" /> and sample
+          only the top 10 cm.
         </p>
       </article>
     </main>

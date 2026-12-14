@@ -38,6 +38,7 @@ The layout is neutral: white or black pages, near-black or near-white text, and 
 | `tissue-blue` | #8FB3D9 | Accent: Writing dot, active tab, chart series 1 | under 1% |
 | `tissue-teal` | #7FC4B8 | Accent: Data dot, success, chart series 2 | under 1% |
 | `tissue-pink` | #E3A9C4 | Accent: a third collaborator colour (caret and name flag) | under 1% |
+| `tissue-orange` | #EDB48C | Accent: a fourth collaborator colour (caret and name flag) | under 1% |
 | `online` | #3DBE7A | Presence dot: in the draft now | dots only |
 | `away` | #E8B84A | Presence dot: on the draft but idle | dots only |
 | `glue-gloss` | #E9E4D0 | Accent: Review dot, selected row | under 1% |

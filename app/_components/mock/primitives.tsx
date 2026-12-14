@@ -33,11 +33,13 @@ export function MockCanvas({
     >
       <div
         className="relative w-full fs-13 leading-[1.45]"
-        style={{
-          aspectRatio: `${width} / ${height}`,
-          "--u": `calc(100cqw / ${width})`,
-          "--spacing": "calc(var(--u) * 4)",
-        } as CSSProperties}
+        style={
+          {
+            aspectRatio: `${width} / ${height}`,
+            "--u": `calc(100cqw / ${width})`,
+            "--spacing": "calc(var(--u) * 4)",
+          } as CSSProperties
+        }
       >
         {children}
       </div>
@@ -50,13 +52,13 @@ export function MockCanvas({
  * public/mock/avatars/ (Pixabay, Pixabay Content Licence, cropped to
  * 192 px); without one, the avatar shows initials.
  */
-type Person = {
+export type Person = {
   initials: string;
   name: string;
   tone: AvatarTone;
   photo?: string;
 };
-type AvatarTone = "blue" | "teal" | "pink" | "gloss" | "ink";
+type AvatarTone = "blue" | "teal" | "pink" | "orange" | "gloss" | "ink";
 
 export const people = {
   mildred: {
@@ -74,7 +76,7 @@ export const people = {
   leo: {
     initials: "LB",
     name: "Leo Brandt",
-    tone: "gloss",
+    tone: "orange",
     photo: "/mock/avatars/leo.jpg",
   },
   wen: {
@@ -95,6 +97,7 @@ const avatarTones: Record<AvatarTone, string> = {
   blue: "bg-tissue-blue text-ink-navy",
   teal: "bg-tissue-teal text-ink-navy",
   pink: "bg-tissue-pink text-ink-navy",
+  orange: "bg-tissue-orange text-ink-navy",
   gloss: "bg-glue-gloss text-ink-navy",
   ink: "bg-fg text-page",
 };
@@ -126,6 +129,11 @@ export const cursorTones: Record<
     caret: "bg-tissue-pink",
     flag: `${glass} bg-tissue-pink/35 dark:bg-tissue-pink/25`,
     selection: "bg-tissue-pink/30",
+  },
+  orange: {
+    caret: "bg-tissue-orange",
+    flag: `${glass} bg-tissue-orange/35 dark:bg-tissue-orange/25`,
+    selection: "bg-tissue-orange/30",
   },
   gloss: {
     caret: "bg-glue-gloss",
@@ -170,18 +178,14 @@ export function Avatar({
         fontSize: `calc(var(--u) * ${Math.round(size * 0.36)})`,
       }}
     >
-      {person.photo
-        ? (
-          // Plain <img>: a tiny decorative picture inside a scaled canvas,
-          // where next/image's fixed sizes don't apply.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={person.photo} alt="" className="size-full object-cover" />
-        )
-        : size >= 20
-        ? (
-          person.initials
-        )
-        : null}
+      {person.photo ? (
+        // Plain <img>: a tiny decorative picture inside a scaled canvas,
+        // where next/image's fixed sizes don't apply.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={person.photo} alt="" className="size-full object-cover" />
+      ) : size >= 20 ? (
+        person.initials
+      ) : null}
     </span>
   );
 }
@@ -280,8 +284,7 @@ const glyphs = {
   doc: "M4 1.5h5l3 3v10H4z M9 1.5v3h3 M6 8h4 M6 10.5h4",
   database:
     "M3 4c0-1.4 2.2-2.5 5-2.5s5 1.1 5 2.5-2.2 2.5-5 2.5S3 5.4 3 4z M3 4v8c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5V4 M3 8c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5",
-  chip:
-    "M4 4h8v8H4z M6.5 6.5h3v3h-3z M6 1.5V4 M10 1.5V4 M6 12v2.5 M10 12v2.5 M1.5 6H4 M1.5 10H4 M12 6h2.5 M12 10h2.5",
+  chip: "M4 4h8v8H4z M6.5 6.5h3v3h-3z M6 1.5V4 M10 1.5V4 M6 12v2.5 M10 12v2.5 M1.5 6H4 M1.5 10H4 M12 6h2.5 M12 10h2.5",
   globe:
     "M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13z M1.5 8h13 M8 1.5c1.8 1.8 2.6 4 2.6 6.5S9.8 12.7 8 14.5C6.2 12.7 5.4 10.5 5.4 8S6.2 3.3 8 1.5z",
   folder: "M1.5 4V13h13V5.5H7.5L6 4z",
@@ -290,6 +293,9 @@ const glyphs = {
   clock: "M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13z M8 4.5V8l2.5 1.5",
   search: "M7 2.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z M10.5 10.5l3.5 3.5",
   check: "M3 8.5l3 3 7-7",
+  arrowUp: "M8 13V3 M4 7l4-4 4 4",
+  plus: "M8 3v10 M3 8h10",
+  mic: "M8 1.8a2.2 2.2 0 0 0-2.2 2.2v3.8a2.2 2.2 0 0 0 4.4 0V4A2.2 2.2 0 0 0 8 1.8z M4 7.6a4 4 0 0 0 8 0 M8 11.6v2.6",
   sparkle:
     "M8 2l1.4 3.6L13 7l-3.6 1.4L8 12l-1.4-3.6L3 7l3.6-1.4z M12.5 11.5l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z",
   sprout:

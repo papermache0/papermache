@@ -1,10 +1,6 @@
 import type { ReactNode } from "react";
-import {
-  ComputeScene,
-  DataScene,
-  PublishScene,
-  WriteScene,
-} from "../mock/scenes";
+import { ComputeScene, DataScene, PublishScene } from "../mock/scenes";
+import { WriteScene } from "../mock/write-scene";
 import { Section } from "./section";
 
 type Feature = { title: string; body: string; scene: ReactNode };
@@ -13,8 +9,8 @@ type Feature = { title: string; body: string; scene: ReactNode };
 const rows: [Feature, Feature][] = [
   [
     {
-      title: "Write together",
-      body: "Draft with your co-authors in one paper. Drafts stay private until you publish.",
+      title: "Collaborate with human and agentic co-authors",
+      body: "Write together in one shared draft and keep every conversation about it in one shared discussion your agents can read too, not in email threads.",
       scene: <WriteScene />,
     },
     {
