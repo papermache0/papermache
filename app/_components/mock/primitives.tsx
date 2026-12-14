@@ -39,15 +39,20 @@ export function MockCanvas({ width, height, className = "", children }: MockCanv
   );
 }
 
-type Person = { initials: string; name: string; tone: AvatarTone };
+/**
+ * A placeholder person. `photo` is a headshot served from
+ * public/mock/avatars/ (Pixabay, Pixabay Content Licence, cropped to
+ * 192 px); without one, the avatar shows initials.
+ */
+type Person = { initials: string; name: string; tone: AvatarTone; photo?: string };
 type AvatarTone = "blue" | "teal" | "gloss" | "ink";
 
 export const people = {
-  amara: { initials: "AO", name: "Amara Okafor", tone: "blue" },
-  kwame: { initials: "KM", name: "Kwame Mensah", tone: "teal" },
-  leo: { initials: "LB", name: "Leo Brandt", tone: "gloss" },
-  wen: { initials: "WL", name: "Wen Li", tone: "ink" },
-  sofia: { initials: "SR", name: "Sofia Ruiz", tone: "blue" },
+  amara: { initials: "AO", name: "Amara Okafor", tone: "blue", photo: "/mock/avatars/amara.jpg" },
+  kwame: { initials: "KM", name: "Kwame Mensah", tone: "teal", photo: "/mock/avatars/kwame.jpg" },
+  leo: { initials: "LB", name: "Leo Brandt", tone: "gloss", photo: "/mock/avatars/leo.jpg" },
+  wen: { initials: "WL", name: "Wen Li", tone: "ink", photo: "/mock/avatars/wen.jpg" },
+  nia: { initials: "NM", name: "Nia Mwangi", tone: "blue", photo: "/mock/avatars/nia.jpg" },
 } satisfies Record<string, Person>;
 
 const avatarTones: Record<AvatarTone, string> = {
@@ -65,20 +70,25 @@ export const cursorTones: Record<AvatarTone, { caret: string; flag: string; sele
   ink: { caret: "bg-fg", flag: "bg-fg text-page", selection: "bg-fg/10" },
 };
 
-const HEX = "[clip-path:polygon(50%_0,100%_25%,100%_75%,50%_100%,0_75%,0_25%)]";
-
-/** A hexagonal avatar, after the comb in the logo. `size` is in design px. */
+/** A round avatar. `size` is in design px. */
 export function Avatar({ person, size = 24 }: { person: Person; size?: number }) {
   return (
     <span
-      className={`inline-flex flex-none items-center justify-center font-medium ${HEX} ${avatarTones[person.tone]}`}
+      className={`inline-flex flex-none items-center justify-center overflow-hidden rounded-full font-medium ${avatarTones[person.tone]}`}
       style={{
-        width: `calc(var(--u) * ${size * 0.88})`,
+        width: `calc(var(--u) * ${size})`,
         height: `calc(var(--u) * ${size})`,
         fontSize: `calc(var(--u) * ${Math.round(size * 0.36)})`,
       }}
     >
-      {size >= 20 ? person.initials : null}
+      {person.photo ? (
+        // Plain <img>: a tiny decorative picture inside a scaled canvas,
+        // where next/image's fixed sizes don't apply.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={person.photo} alt="" className="size-full object-cover" />
+      ) : size >= 20 ? (
+        person.initials
+      ) : null}
     </span>
   );
 }
@@ -87,7 +97,10 @@ export function AvatarStack({ list, size = 24 }: { list: Person[]; size?: number
   return (
     <span className="flex items-center">
       {list.map((person, index) => (
-        <span key={person.initials} className={index > 0 ? "-ml-1" : ""}>
+        <span
+          key={person.initials}
+          className={`flex rounded-full ring-2 ring-surface ${index > 0 ? "-ml-1.5" : ""}`}
+        >
           <Avatar person={person} size={size} />
         </span>
       ))}

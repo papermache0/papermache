@@ -265,7 +265,7 @@ export function LedgerScene() {
     { person: people.kwame, share: { writing: 14, data: 46, analysis: 8, review: 6 }, detail: "Collected and cleaned field data" },
     { person: people.wen, share: { writing: 6, data: 8, analysis: 52, review: 4 }, detail: "Ran 38 analyses" },
     { person: people.leo, share: { writing: 18, data: 22, analysis: 4, review: 12 }, detail: "Added 11 datasets" },
-    { person: people.sofia, share: { writing: 8, data: 0, analysis: 2, review: 40 }, detail: "Reviewed Methods" },
+    { person: people.nia, share: { writing: 8, data: 0, analysis: 2, review: 40 }, detail: "Reviewed Methods" },
   ];
   const kinds = [
     { key: "writing", label: "Writing", className: "bg-tissue-blue" },
