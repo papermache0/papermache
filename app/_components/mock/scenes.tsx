@@ -20,9 +20,12 @@ import {
 
 function Stage({ children }: { children: ReactNode }) {
   return (
-    <MockCanvas width={960} height={600}>
-      <div className="absolute inset-0 overflow-hidden rad-16 bg-subtle">
-        <div className="absolute top-14 left-14 h-[calc(var(--u)*640)] w-[calc(var(--u)*904)] overflow-hidden rad-12 border border-line bg-surface shadow-window">
+    // "stage-canvas": a parent can give the stage a taller shape.
+    <MockCanvas width={960} height={600} className="stage-canvas">
+      {/* "stage": a parent can clear this backdrop, as the feature cards do. */}
+      <div className="stage absolute inset-0 overflow-hidden rad-16 bg-subtle">
+        {/* "stage-window": a parent can make the window fill the stage. */}
+        <div className="stage-window absolute top-14 left-14 h-[calc(var(--u)*640)] w-[calc(var(--u)*904)] overflow-hidden rad-12 border border-line bg-surface shadow-window">
           {children}
         </div>
       </div>
