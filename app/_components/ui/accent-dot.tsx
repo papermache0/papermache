@@ -9,8 +9,8 @@ const tones: Record<AccentTone, string> = {
   data: "bg-tissue-teal",
   // Glue Gloss is close to Gesso, so it gets a hairline ring to stay visible.
   review: "bg-glue-gloss shadow-[inset_0_0_0_1px_rgba(20,33,61,0.18)]",
-  publishing: "bg-ink-navy",
-  error: "bg-error",
+  publishing: "bg-fg",
+  error: "bg-danger",
 };
 
 export function AccentDot({ tone }: { tone: AccentTone }) {

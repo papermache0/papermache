@@ -1,6 +1,6 @@
 /*
- * brand/tokens/tokens.css is the source of truth for colour, type, space,
- * radius, and motion. It goes in the brand layer, after Tailwind's base
+ * brand/tokens/tokens.css is the source of truth for colour, type, radius,
+ * and motion. It goes in the brand layer, after Tailwind's base
  * (preflight) and before utilities, so utilities can adjust it.
  */
 @layer theme, base, brand, components, utilities;
@@ -9,14 +9,10 @@
 @import "../../brand/tokens/tokens.css" layer(brand);
 
 /*
- * Map the brand tokens to Tailwind utilities (bg-gesso, text-ink-navy,
- * rounded-sm, font-mono, ease-brand, shadow-focus-ring). Tailwind's
- * defaults are cleared first, so only brand values resolve. `inline`
- * makes utilities read the token variables, so a token change needs no
- * edit here.
- *
- * The spacing base is 4 px, the brand's unit: p-16 is space-8 (64 px)
- * and py-24 is space-9 (96 px).
+ * Map the tokens to utilities: bg-page, bg-subtle, bg-surface, text-fg,
+ * text-fg-muted, border-line, rounded-*, font-mono, shadow-window.
+ * Tailwind's defaults are cleared first, so only these resolve. `inline`
+ * makes utilities read the token variables directly.
  */
 @theme inline {
   --color-*: initial;
@@ -28,25 +24,29 @@
   --text-shadow-*: initial;
   --ease-*: initial;
 
-  --spacing: 4px;
+  --color-page: var(--bg);
+  --color-subtle: var(--bg-subtle);
+  --color-surface: var(--surface);
+  --color-sunken: var(--surface-sunken);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-danger: var(--danger);
+  --color-focus: var(--focus);
 
-  --color-gesso: var(--gesso);
-  --color-white: var(--white);
-  --color-line: var(--line);
-  --color-glue-gloss: var(--glue-gloss);
+  /* Accents: marks inside the product only. Same in both themes. */
   --color-tissue-blue: var(--tissue-blue);
   --color-tissue-teal: var(--tissue-teal);
+  --color-glue-gloss: var(--glue-gloss);
   --color-ink-navy: var(--ink-navy);
-  --color-ink-navy-hover: var(--ink-navy-hover);
-  --color-ink-muted: var(--ink-muted);
-  --color-blue-deep: var(--blue-deep);
-  --color-teal-deep: var(--teal-deep);
-  --color-error: var(--error);
-  --color-warning: var(--warning);
-  --color-border-hover: var(--border-hover);
+  --color-gesso: var(--gesso);
   --color-transparent: transparent;
 
-  /* Same names as the brand tokens: these resolve to the token values. */
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
   --radius-sm: var(--radius-sm);
@@ -55,17 +55,50 @@
   --radius-full: var(--radius-full);
 
   --shadow-focus-ring: var(--focus-ring);
+  --shadow-window: var(--window-shadow);
   --ease-brand: var(--ease);
   --default-transition-duration: var(--duration);
   --default-transition-timing-function: var(--ease);
 }
 
+/*
+ * Spacing is not inline: utilities read var(--spacing), so a mock canvas
+ * can rescale every spacing utility inside it. 4 px everywhere else.
+ */
+@theme {
+  --spacing: 4px;
+}
+
+/*
+ * Canvas units, for mockups. A canvas sets --u to 1 design pixel at its
+ * current size, so a 1440 x 900 window keeps its proportions at any width.
+ *   fs-13  -> font-size of 13 design pixels
+ *   rad-8  -> border-radius of 8 design pixels
+ */
+@utility fs-* {
+  font-size: calc(var(--u) * --value(number));
+}
+
+@utility rad-* {
+  border-radius: calc(var(--u) * --value(number));
+}
+
 @layer base {
   html {
-    background: var(--gesso);
-    color: var(--ink-navy);
+    background: var(--bg);
+    color: var(--fg);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: var(--fg);
+    color: var(--bg);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -79,10 +112,10 @@
     *::before,
     *::after {
       transition: none !important;
+      animation: none !important;
     }
   }
 
-  /* The brand focus ring on every keyboard-focusable element. */
   :focus-visible {
     outline: none;
     box-shadow: var(--focus-ring);
@@ -90,12 +123,66 @@
 }
 
 @layer components {
-  /* Below 768 px, display steps down to the heading-1 size. */
+  /* Below 768 px, the large type steps down. */
   @media (max-width: 767px) {
     .display {
-      font-size: 44px;
-      line-height: 1.1;
+      font-size: 48px;
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+    .heading-1 {
+      font-size: 40px;
+      line-height: 1.04;
+      letter-spacing: -0.035em;
+    }
+    .heading-2 {
+      font-size: 34px;
       letter-spacing: -0.03em;
+    }
+  }
+
+  /* The page stays put while the dialog is open. */
+  html:has(.waitlist-dialog[open]) {
+    overflow: hidden;
+  }
+
+  /* The waitlist dialog: fades and rises in, over a blurred backdrop. */
+  .waitlist-dialog {
+    opacity: 0;
+    translate: 0 12px;
+    transition:
+      opacity 220ms var(--ease),
+      translate 220ms var(--ease),
+      overlay 220ms allow-discrete,
+      display 220ms allow-discrete;
+  }
+  .waitlist-dialog[open] {
+    opacity: 1;
+    translate: 0 0;
+  }
+  @starting-style {
+    .waitlist-dialog[open] {
+      opacity: 0;
+      translate: 0 12px;
+    }
+  }
+  .waitlist-dialog::backdrop {
+    background: rgb(0 0 0 / 0);
+    backdrop-filter: blur(0);
+    transition:
+      background 220ms var(--ease),
+      backdrop-filter 220ms var(--ease),
+      overlay 220ms allow-discrete,
+      display 220ms allow-discrete;
+  }
+  .waitlist-dialog[open]::backdrop {
+    background: rgb(0 0 0 / 0.4);
+    backdrop-filter: blur(6px);
+  }
+  @starting-style {
+    .waitlist-dialog[open]::backdrop {
+      background: rgb(0 0 0 / 0);
+      backdrop-filter: blur(0);
     }
   }
 }

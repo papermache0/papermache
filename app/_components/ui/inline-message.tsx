@@ -8,7 +8,7 @@ type InlineMessageProps = {
 };
 
 /**
- * A flat, in-page status message: White, a hairline border, and a status
+ * A flat status message: a sunken panel, a hairline border, and a status
  * dot. Success is announced politely (status); errors interrupt (alert).
  */
 export function InlineMessage({ tone, children, id }: InlineMessageProps) {
@@ -16,10 +16,12 @@ export function InlineMessage({ tone, children, id }: InlineMessageProps) {
     <div
       id={id}
       role={tone === "error" ? "alert" : "status"}
-      className="flex items-center gap-3 rounded-md border border-line bg-white px-5 py-4"
+      className="flex items-start gap-3 rounded-[12px] border border-line bg-sunken px-5 py-4"
     >
-      <AccentDot tone={tone === "error" ? "error" : "data"} />
-      <p className="body">{children}</p>
+      <span className="mt-[9px] flex">
+        <AccentDot tone={tone === "error" ? "error" : "data"} />
+      </span>
+      <p className="text-[15px] leading-[1.6]">{children}</p>
     </div>
   );
 }

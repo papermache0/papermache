@@ -13,7 +13,7 @@ import {
  */
 
 const controlClassName =
-  "min-h-11 w-full rounded-sm border border-line bg-white px-3.5 text-base text-ink-navy transition-colors placeholder:text-ink-muted/70 hover:border-border-hover focus:border-blue-deep focus:shadow-focus-ring focus:outline-none aria-invalid:border-error";
+  "h-12 w-full rounded-[10px] border border-line bg-sunken px-4 text-[15px] text-fg transition-colors placeholder:text-fg-subtle hover:border-line-strong focus:border-focus focus:bg-surface focus:shadow-focus-ring focus:outline-none aria-invalid:border-danger";
 
 type FieldShellProps = {
   id: string;
@@ -37,14 +37,14 @@ function FieldShell({
 
   return (
     <div className={`flex min-w-0 flex-col gap-2 ${className}`}>
-      <label htmlFor={id} className="ui-label">
+      <label htmlFor={id} className="text-[13px] font-medium text-fg">
         {label}
       </label>
       {children(message ? messageId : undefined)}
       {message && (
         <p
           id={messageId}
-          className={`small ${error ? "text-error" : "text-ink-muted"}`}
+          className={`text-[13px] leading-[1.45] ${error ? "text-danger" : "text-fg-muted"}`}
         >
           {message}
         </p>
@@ -144,7 +144,7 @@ export function SelectField({
             strokeWidth={1.5}
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-ink-muted"
+            className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-fg-muted"
           >
             <path d="m6 9 6 6 6-6" />
           </svg>

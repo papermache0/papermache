@@ -1,33 +1,38 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from "react";
 
-export type ButtonVariant = "primary" | "quiet";
+export type ButtonVariant = "primary" | "secondary";
+export type ButtonSize = "md" | "lg";
 
 const base =
-  "ui-label inline-flex min-h-11 items-center justify-center gap-2 rounded-sm border px-[18px] transition-colors disabled:cursor-not-allowed disabled:opacity-45";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full font-medium tracking-[-0.01em] whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50";
 
 const variants: Record<ButtonVariant, string> = {
-  // The one main action on a screen: the only solid block of colour.
-  primary:
-    "border-ink-navy bg-ink-navy text-gesso hover:border-ink-navy-hover hover:bg-ink-navy-hover",
-  // Low-stakes actions: no surface until hover.
-  quiet:
-    "border-transparent bg-transparent px-2.5 text-ink-navy hover:border-line",
+  primary: "bg-primary text-on-primary hover:bg-primary-hover",
+  secondary:
+    "border border-line-strong bg-transparent text-fg hover:border-fg-subtle",
 };
 
-/** Class names for a button of the given variant, plus any extras. */
+const sizes: Record<ButtonSize, string> = {
+  md: "h-11 px-5 text-[14px]",
+  lg: "h-12 px-6 text-[15px]",
+};
+
 export function buttonClassName(
-  variant: ButtonVariant,
+  variant: ButtonVariant = "primary",
+  size: ButtonSize = "md",
   className = "",
 ): string {
-  return `${base} ${variants[variant]} ${className}`.trim();
+  return `${base} ${variants[variant]} ${sizes[size]} ${className}`.trim();
 }
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant;
+  size?: ButtonSize;
 };
 
 export function Button({
-  variant = "primary",
+  variant,
+  size,
   className,
   type = "button",
   ...props
@@ -35,7 +40,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={buttonClassName(variant, className)}
+      className={buttonClassName(variant, size, className)}
       {...props}
     />
   );
@@ -43,13 +48,9 @@ export function Button({
 
 type ButtonLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
   variant?: ButtonVariant;
+  size?: ButtonSize;
 };
 
-/** A link styled as a button, for actions that navigate. */
-export function ButtonLink({
-  variant = "primary",
-  className,
-  ...props
-}: ButtonLinkProps) {
-  return <a className={buttonClassName(variant, className)} {...props} />;
+export function ButtonLink({ variant, size, className, ...props }: ButtonLinkProps) {
+  return <a className={buttonClassName(variant, size, className)} {...props} />;
 }
