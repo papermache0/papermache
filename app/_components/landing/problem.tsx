@@ -14,7 +14,7 @@ export function Problem() {
         className="max-w-[30ch] text-[24px] leading-[1.3] font-medium tracking-[-0.02em] text-pretty text-fg-subtle md:text-[32px] dark:text-fg-muted md:leading-[1.25] md:tracking-[-0.025em]"
       >
         {/* Dim throughout; the words that carry the idea in full colour. */}
-        Give your <Lit>agents</Lit> the full <Lit>context</Lit>, including
+        Give your <Lit>agents</Lit> full <Lit>context</Lit>, including
         discussions, data and who did what, so they&apos;ll help you do{" "}
         <Lit>work you&apos;re proud of</Lit>.
       </h2>
