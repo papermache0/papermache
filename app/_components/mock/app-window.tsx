@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
+import { CloudCheckIcon } from "../icons/animated/cloud-check";
+import { PanelRightDockIcon } from "../icons/animated/panel-right-dock";
 import { IconRail } from "./icon-rail";
+import { MotionPreference } from "./motion-preference";
 import {
   AvatarStack,
   Caret,
@@ -23,20 +26,23 @@ const TITLE = "Cover crops and soil carbon in smallholder maize systems";
 export function AppWindow() {
   return (
     <MockCanvas width={1440} height={900}>
-      {/* The frame: translucent and blurred, so the glow behind it shows
+      <MotionPreference>
+        {/* The frame: translucent and blurred, so the glow behind it shows
           through as frosted glass. Thin on three sides; the icon rail sets
           its width on the left. */}
-      <div className="absolute inset-0 flex rad-20 border border-[rgb(255_255_255/0.7)] bg-[rgb(255_255_255/0.35)] py-1.5 pr-1.5 shadow-[inset_0_1px_0_rgb(255_255_255/0.6),0_30px_80px_-30px_rgb(0_0_0/0.25)] backdrop-blur-2xl backdrop-saturate-150 dark:border-[rgb(255_255_255/0.12)] dark:bg-[rgb(255_255_255/0.05)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_30px_80px_-30px_rgb(0_0_0/0.9)]">
-        <IconRail />
-        <div className="flex min-w-0 flex-1 flex-col overflow-hidden rad-14 bg-surface">
-          <TitleBar />
-          <Tabs />
-          <div className="grid min-h-0 flex-1 grid-cols-[1fr_calc(var(--u)*340)]">
-            <Editor />
+        <div className="absolute inset-0 flex rad-20 border border-[rgb(255_255_255/0.7)] bg-[rgb(255_255_255/0.35)] py-1.5 pr-1.5 shadow-[inset_0_1px_0_rgb(255_255_255/0.6),0_30px_80px_-30px_rgb(0_0_0/0.25)] backdrop-blur-2xl backdrop-saturate-150 dark:border-[rgb(255_255_255/0.12)] dark:bg-[rgb(255_255_255/0.05)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_30px_80px_-30px_rgb(0_0_0/0.9)]">
+          <IconRail />
+          <div className="flex min-w-0 flex-1 overflow-hidden rad-14 bg-surface">
+            <div className="flex min-w-0 flex-1 flex-col">
+              <TitleBar />
+              <Tabs />
+              <Editor />
+            </div>
+            {/* Runs the full height of the window, beside everything else. */}
             <Scratchpad />
           </div>
         </div>
-      </div>
+      </MotionPreference>
     </MockCanvas>
   );
 }
@@ -45,29 +51,15 @@ function TitleBar() {
   return (
     <div className="flex h-13 flex-none items-center gap-6 px-5 pt-1">
       <div className="flex min-w-0 flex-1 items-center gap-2.5 text-fg-muted">
-        <OrgLogo />
+        {/* Opens the full sidebar: the scratchpad's collapse icon, mirrored. */}
+        <PanelRightDockIcon className="size-4.5 -scale-x-100 text-fg-muted [&>svg]:size-full" />
         <span>Papers</span>
         <span className="text-fg-subtle">/</span>
         <span className="truncate text-fg">{TITLE}</span>
+        {/* Saved to the cloud: an icon, no label. */}
+        <CloudCheckIcon className="size-4.5 text-fg-subtle [&>svg]:size-full" />
       </div>
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-fg/8 px-2.5 py-1 fs-12 leading-none text-fg-muted">
-        <Dot className="bg-fg-subtle" />
-        Private draft
-      </span>
-      <AvatarStack
-        list={[people.amara, people.kwame, people.leo, people.wen]}
-        size={24}
-      />
     </div>
-  );
-}
-
-/** The lab's logo stands in for its name at the start of the breadcrumb. */
-function OrgLogo() {
-  return (
-    <span className="flex size-6 flex-none items-center justify-center rad-6 bg-tissue-teal text-ink-navy">
-      <Glyph name="sprout" className="size-4" />
-    </span>
   );
 }
 
@@ -106,10 +98,6 @@ function Tabs() {
           </span>
         );
       })}
-      <span className="ml-auto flex items-center gap-1.5 fs-12 text-fg-subtle">
-        <Glyph name="check" className="size-3.5" />
-        Saved
-      </span>
     </div>
   );
 }
@@ -153,9 +141,15 @@ function Editor() {
   return (
     <main className="relative min-w-0 overflow-hidden">
       <article className="mx-auto w-[calc(var(--u)*640)] pt-10">
-        <p className="fs-12 font-medium tracking-[0.06em] text-fg-subtle uppercase">
-          Draft 4
-        </p>
+        <div className="flex items-center gap-3">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-fg/8 px-2.5 py-1 fs-12 leading-none text-fg-muted">
+            <Dot className="bg-fg-subtle" />
+            Private draft
+          </span>
+          <span className="fs-12 font-medium tracking-[0.06em] text-fg-subtle uppercase">
+            Draft 4
+          </span>
+        </div>
         <h1 className="mt-3 fs-32 leading-[1.12] font-medium tracking-[-0.025em] text-fg">
           {TITLE}
         </h1>
@@ -237,44 +231,93 @@ function Chart() {
 function Scratchpad() {
   const todos = [
     { text: "Check bulk density outliers in plots 31 to 34", done: true },
+    { text: "Send Leo the updated plot_metadata.xlsx", done: true },
     { text: "Ask Kwame if the 2024 cores used the same sieve", done: false },
-    { text: "Rerun bootstrap with 20,000 resamples", done: false },
+    { text: "Rerun the bootstrap with 20,000 resamples", done: false },
+    { text: "Cut the abstract to 200 words", done: false },
   ];
   return (
-    <aside className="flex flex-col pr-4 pb-4">
-      <section className="flex flex-1 flex-col rad-14 bg-fg/5 p-5">
-        <div className="flex items-center justify-between">
-          <p className="font-medium text-fg">Scratchpad</p>
-          <span className="fs-12 text-fg-subtle">Only you</span>
-        </div>
-        <p className="mt-5 leading-[1.6] text-fg/80">
-          Reviewer 2 will ask why we chose equivalent soil mass over fixed
-          depth. Cite Wendt and Hauser, and keep the argument to two sentences.
-        </p>
-        <ul className="mt-6 flex flex-col gap-3">
-          {todos.map((todo) => (
-            <li key={todo.text} className="flex gap-2.5 leading-[1.45]">
-              <span
-                className={`mt-0.5 flex size-4 flex-none items-center justify-center rad-4 ${
-                  todo.done ? "bg-fg text-page" : "bg-fg/8"
-                }`}
-              >
-                {todo.done && <Glyph name="check" className="size-3" />}
-              </span>
-              <span
-                className={
-                  todo.done ? "text-fg-subtle line-through" : "text-fg/80"
-                }
-              >
-                {todo.text}
-              </span>
+    // Part of the editor, full height and flush to its edges; only the
+    // slightly different background sets it apart.
+    <aside className="flex w-[calc(var(--u)*400)] flex-none flex-col bg-fg/4 px-6 pb-6">
+      {/* Same height as the title strip, so the header sits level with
+          the breadcrumb. */}
+      <header className="-mr-4 flex h-13 flex-none items-center gap-3 pt-1">
+        <p className="fs-15 font-medium text-fg">Scratchpad</p>
+        <span className="fs-12 text-fg-subtle">Only you</span>
+        {/* Collapses the scratchpad into the side of the window. */}
+        <span className="ml-auto flex size-9 items-center justify-center rad-8 text-fg-muted">
+          <PanelRightDockIcon className="size-4.5 [&>svg]:size-full" />
+        </span>
+      </header>
+
+      <div className="mt-10 flex flex-col gap-8 leading-[1.6] text-fg/80">
+        <NoteGroup label="Before Friday">
+          <ul className="flex flex-col gap-2.5">
+            {todos.map((todo) => (
+              <li key={todo.text} className="flex gap-2.5 leading-[1.45]">
+                <span
+                  className={`mt-0.5 flex size-4 flex-none items-center justify-center rad-4 ${
+                    todo.done ? "bg-fg text-page" : "bg-fg/8"
+                  }`}
+                >
+                  {todo.done && <Glyph name="check" className="size-3" />}
+                </span>
+                <span
+                  className={todo.done ? "text-fg-subtle line-through" : ""}
+                >
+                  {todo.text}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </NoteGroup>
+
+        <NoteGroup label="Reviewer 2">
+          <p>
+            Will ask why we used equivalent soil mass, not fixed depth. Cite
+            Wendt and Hauser (2013) and keep the answer to two sentences.
+          </p>
+        </NoteGroup>
+
+        <NoteGroup label="Open questions">
+          <ul className="flex list-disc flex-col gap-1.5 pl-4 marker:text-fg-subtle">
+            <li>Are three seasons enough to claim a trend below 20 cm?</li>
+            <li>
+              Report district B on its own? Its interval crosses zero at 20 to
+              30 cm.
             </li>
-          ))}
-        </ul>
-        <p className="mt-6 leading-[1.6] text-fg/80">
-          Figure 2 might read better as a slope chart.
-        </p>
-      </section>
+          </ul>
+        </NoteGroup>
+
+        <NoteGroup label="Ideas">
+          <ul className="flex list-disc flex-col gap-1.5 pl-4 marker:text-fg-subtle">
+            <li>Figure 2 might read better as a slope chart.</li>
+            <li>A map of the 48 plots for the supplement.</li>
+          </ul>
+          <p className="mt-3 inline-block rad-6 bg-fg/6 px-2 py-1 font-mono fs-12 text-fg">
+            stock = BD × SOC × depth × 10
+          </p>
+        </NoteGroup>
+      </div>
     </aside>
+  );
+}
+
+/** A small labelled group of notes inside the scratchpad. */
+function NoteGroup({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <section>
+      <p className="mb-3 fs-11 font-medium tracking-[0.06em] text-fg-subtle uppercase">
+        {label}
+      </p>
+      {children}
+    </section>
   );
 }
