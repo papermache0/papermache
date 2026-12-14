@@ -160,6 +160,7 @@ const glyphs = {
   clock: "M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13z M8 4.5V8l2.5 1.5",
   search: "M7 2.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z M10.5 10.5l3.5 3.5",
   check: "M3 8.5l3 3 7-7",
+  sprout: "M8 14.5V7.5 M8 9.5C8 6.5 5.8 4.5 2.5 4.5c0 3 2.2 5 5.5 5z M8 7.5c0-2.8 2.2-5 5.5-5 0 2.8-2.2 5-5.5 5z",
 } as const;
 
 export function Glyph({ name, className = "" }: { name: keyof typeof glyphs; className?: string }) {
