@@ -1,24 +1,25 @@
 import type { ReactNode } from "react";
 
-/** Readable measure for body text: 60 to 75 characters. */
-export const measure = "max-w-[62ch]";
+/** The page's content column: 1200 px wide, with a gutter either side. */
+export const container = "mx-auto w-full max-w-[1200px] px-6 md:px-10";
 
 type SectionProps = {
   id?: string;
   /** id of the heading that names the section. */
   labelledBy?: string;
+  className?: string;
   children: ReactNode;
 };
 
-/** A page section: a hairline above and space-9 (96 px) of room. */
-export function Section({ id, labelledBy, children }: SectionProps) {
+/** A page section: generous vertical room, nothing else. */
+export function Section({ id, labelledBy, className = "", children }: SectionProps) {
   return (
     <section
       id={id}
       aria-labelledby={labelledBy}
-      className="scroll-mt-6 border-t border-line py-24"
+      className={`scroll-mt-16 py-24 md:py-40 ${className}`}
     >
-      {children}
+      <div className={container}>{children}</div>
     </section>
   );
 }

@@ -25,31 +25,26 @@ const plans: Plan[] = [
 
 export function Plans() {
   return (
-    <Section labelledBy="plans-heading">
+    <Section labelledBy="plans-heading" className="border-t border-line">
       <h2 id="plans-heading" className="heading-2">
         Plans
       </h2>
-      <ul className="mt-12 grid grid-cols-1 md:grid-cols-3">
-        {plans.map((plan, index) => (
-          <li
-            key={plan.name}
-            className={[
-              "flex flex-col gap-3",
-              // Mobile: stacked, hairline above every plan but the first.
-              // Desktop: side by side, hairline to the left instead.
-              index > 0
-                ? "border-t border-line pt-8 md:border-t-0 md:border-l md:pt-0 md:pl-8"
-                : "",
-              index < plans.length - 1 ? "pb-8 md:pr-8 md:pb-0" : "",
-            ].join(" ")}
-          >
-            <h3 className="heading-3">{plan.name}</h3>
-            <p className="body">{plan.audience}</p>
-            <p className="body text-ink-muted">{plan.detail}</p>
+      <ul className="mt-16 grid grid-cols-1 gap-12 md:mt-20 md:grid-cols-3 md:gap-10">
+        {plans.map((plan) => (
+          <li key={plan.name} className="flex flex-col border-t border-fg pt-6">
+            <h3 className="text-[24px] leading-[1.2] font-medium tracking-[-0.02em]">
+              {plan.name}
+            </h3>
+            <p className="mt-4 text-[16px] leading-[1.55] text-fg">
+              {plan.audience}
+            </p>
+            <p className="mt-3 text-[16px] leading-[1.6] text-fg-muted">
+              {plan.detail}
+            </p>
           </li>
         ))}
       </ul>
-      <p className="small mt-8 text-ink-muted md:mt-12">
+      <p className="mt-16 text-[14px] text-fg-muted">
         Universities get a discount on paid add-ons. Prices publish at launch.
       </p>
     </Section>

@@ -17,7 +17,7 @@ import { SelectField, TextField } from "../ui/field";
 import { InlineMessage } from "../ui/inline-message";
 
 // Labels for the stored role values. Typed as a full record, so adding a
-// role in the domain fails the build here until it has a label.
+// role fails the build here until it has a label.
 const ROLE_LABELS: Record<WaitlistRole, string> = {
   student: "Student",
   researcher: "Researcher",
@@ -32,12 +32,7 @@ const OTHER_TOOL_ERROR = "Enter the tool you use.";
 
 const initialState: JoinWaitlistFormState = { status: "idle" };
 
-type WaitlistFormProps = {
-  variant: "compact" | "full";
-};
-
-export function WaitlistForm({ variant }: WaitlistFormProps) {
-  const compact = variant === "compact";
+export function WaitlistForm() {
   const [state, formAction, pending] = useActionState(
     joinWaitlist,
     initialState,
@@ -92,7 +87,7 @@ export function WaitlistForm({ variant }: WaitlistFormProps) {
       action={formAction}
       noValidate
       aria-describedby={noteId}
-      className="relative flex flex-col gap-5 rounded-md border border-line bg-white p-6"
+      className="relative flex flex-col gap-5"
     >
       {state.status === "unavailable" && (
         <InlineMessage tone="error">
@@ -101,104 +96,84 @@ export function WaitlistForm({ variant }: WaitlistFormProps) {
         </InlineMessage>
       )}
 
-      <div
-        className={
-          compact
-            ? "flex flex-col gap-4 md:flex-row md:items-start"
-            : "flex flex-col gap-5"
-        }
+      <TextField
+        ref={emailRef}
+        label="Email"
+        name="email"
+        type="email"
+        inputMode="email"
+        autoComplete="email"
+        spellCheck={false}
+        required
+        maxLength={EMAIL_MAX_LENGTH}
+        placeholder="you@university.edu"
+        value={email}
+        onChange={(event) => setEmail(event.target.value)}
+        error={emailError}
+      />
+
+      <SelectField
+        ref={roleRef}
+        label="I'm a"
+        name="role"
+        required
+        value={role}
+        onChange={(event) => setRole(event.target.value)}
+        error={roleError}
       >
+        <option value="" disabled hidden></option>
+        {WAITLIST_ROLES.map((value) => (
+          <option key={value} value={value}>
+            {ROLE_LABELS[value]}
+          </option>
+        ))}
+      </SelectField>
+
+      <SelectField
+        label="What do you write papers in today?"
+        name="current_tool"
+        value={currentTool}
+        onChange={(event) => setCurrentTool(event.target.value)}
+        help="Optional."
+      >
+        <option value=""></option>
+        {CURRENT_TOOLS.map((tool) => (
+          <option key={tool.value} value={tool.value}>
+            {tool.label}
+          </option>
+        ))}
+      </SelectField>
+
+      {/* Revealed by "Other". Focused on reveal, since the person just
+          chose to type an answer. */}
+      {currentTool === "other" && (
         <TextField
-          ref={emailRef}
-          label="Email"
-          name="email"
-          type="email"
-          inputMode="email"
-          autoComplete="email"
-          spellCheck={false}
+          ref={otherToolRef}
+          label="Which tool?"
+          name="current_tool_other"
+          type="text"
+          autoComplete="off"
           required
-          maxLength={EMAIL_MAX_LENGTH}
-          placeholder="you@university.edu"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          error={emailError}
-          className={compact ? "md:flex-1" : ""}
+          autoFocus
+          maxLength={CURRENT_TOOL_MAX_LENGTH}
+          value={otherTool}
+          onChange={(event) => setOtherTool(event.target.value)}
+          error={otherToolError}
         />
+      )}
 
-        <SelectField
-          ref={roleRef}
-          label="I'm a"
-          name="role"
-          required
-          value={role}
-          onChange={(event) => setRole(event.target.value)}
-          error={roleError}
-          className={compact ? "md:w-52" : ""}
-        >
-          <option value="" disabled hidden></option>
-          {WAITLIST_ROLES.map((value) => (
-            <option key={value} value={value}>
-              {ROLE_LABELS[value]}
-            </option>
-          ))}
-        </SelectField>
+      <Honeypot id={`${id}-website`} />
 
-        {!compact && (
-          <SelectField
-            label="What do you write papers in today?"
-            name="current_tool"
-            value={currentTool}
-            onChange={(event) => setCurrentTool(event.target.value)}
-            help="Optional."
-          >
-            <option value=""></option>
-            {CURRENT_TOOLS.map((tool) => (
-              <option key={tool.value} value={tool.value}>
-                {tool.label}
-              </option>
-            ))}
-          </SelectField>
-        )}
+      <Button
+        type="submit"
+        size="lg"
+        disabled={pending}
+        className="mt-2 w-full"
+      >
+        {pending ? "Joining" : "Join the waitlist"}
+      </Button>
 
-        {/* Revealed by "Other". Focused on reveal, since the person just
-            chose to type an answer. */}
-        {!compact && currentTool === "other" && (
-          <TextField
-            ref={otherToolRef}
-            label="Which tool?"
-            name="current_tool_other"
-            type="text"
-            autoComplete="off"
-            required
-            autoFocus
-            maxLength={CURRENT_TOOL_MAX_LENGTH}
-            value={otherTool}
-            onChange={(event) => setOtherTool(event.target.value)}
-            error={otherToolError}
-          />
-        )}
-
-        <Honeypot id={`${id}-website`} />
-
-        <div
-          className={
-            compact ? "flex flex-col gap-2" : "flex flex-col md:items-start"
-          }
-        >
-          {/* In the compact row, an empty label-height spacer lines the
-              button up with the inputs rather than their labels. */}
-          {compact && (
-            <span aria-hidden="true" className="ui-label invisible hidden md:block">
-              &nbsp;
-            </span>
-          )}
-          <Button type="submit" disabled={pending} className="w-full md:w-auto">
-            {pending ? "Joining" : "Join the waitlist"}
-          </Button>
-        </div>
-      </div>
-
-      <p id={noteId} className="small text-ink-muted">
+      <p id={noteId} className="text-center text-[13px] text-fg-muted">
         We only use your email to tell you when papermache opens.
       </p>
     </form>

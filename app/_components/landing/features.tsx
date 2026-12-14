@@ -1,59 +1,43 @@
 import type { ReactNode } from "react";
-import {
-  ComputeIcon,
-  DataRoomIcon,
-  PaperIcon,
-  PublishIcon,
-} from "../icons/feature-icons";
-import { AccentDot, type AccentTone } from "../ui/accent-dot";
-import { measure, Section } from "./section";
+import { ComputeScene, DataScene, PublishScene, WriteScene } from "../mock/scenes";
+import { Section } from "./section";
 
-type Feature = {
-  title: string;
-  body: string;
-  icon: ReactNode;
-  accent: AccentTone;
-};
+type Feature = { title: string; body: string; scene: ReactNode };
 
 const features: Feature[] = [
   {
     title: "Write together",
     body: "Draft with your co-authors in one paper. Drafts stay private until you publish.",
-    icon: <PaperIcon />,
-    accent: "writing",
+    scene: <WriteScene />,
   },
   {
     title: "Keep data beside the paper",
     body: "Every paper gets its own data room, and your organisation gets one more for shared datasets. Each starts at 10 GB.",
-    icon: <DataRoomIcon />,
-    accent: "data",
+    scene: <DataScene />,
   },
   {
     title: "Run analysis on compute credit",
     body: "Choose the hardware and pay by the minute from your compute credit. Lab plans include credit every month.",
-    icon: <ComputeIcon />,
-    accent: "review",
+    scene: <ComputeScene />,
   },
   {
     title: "Publish and keep the history",
     body: "When you publish, papermache hosts the paper and keeps its history. Send it wherever you choose, or pull it into your own site as Markdown through the API.",
-    icon: <PublishIcon />,
-    accent: "publishing",
+    scene: <PublishScene />,
   },
 ];
 
 export function Features() {
   return (
-    <Section>
-      <ul className="grid grid-cols-1 gap-16 md:grid-cols-2">
+    <Section className="pt-0!">
+      <ul className="grid grid-cols-1 gap-x-10 gap-y-20 md:grid-cols-2 md:gap-y-28">
         {features.map((feature) => (
-          <li key={feature.title} className="flex flex-col">
-            <div className="flex items-center gap-3 text-ink-muted">
-              {feature.icon}
-              <AccentDot tone={feature.accent} />
-            </div>
-            <h3 className="heading-3 mt-5">{feature.title}</h3>
-            <p className={`body mt-3 text-ink-muted ${measure}`}>
+          <li key={feature.title}>
+            {feature.scene}
+            <h3 className="mt-8 text-[20px] leading-[1.3] font-medium tracking-[-0.015em]">
+              {feature.title}
+            </h3>
+            <p className="mt-2 max-w-[46ch] text-[16px] leading-[1.6] text-fg-muted">
               {feature.body}
             </p>
           </li>

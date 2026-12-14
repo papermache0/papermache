@@ -7,12 +7,13 @@ import { Plans } from "./_components/landing/plans";
 import { Problem } from "./_components/landing/problem";
 import { SiteFooter } from "./_components/landing/site-footer";
 import { SiteHeader } from "./_components/landing/site-header";
+import { WaitlistDialog } from "./_components/waitlist/waitlist-dialog";
 
 export default function Home() {
   return (
-    <div className="mx-auto flex min-h-screen max-w-[1120px] flex-col px-6 md:px-16">
+    <div id="top" className="flex min-h-screen flex-col">
       <SiteHeader />
-      <main>
+      <main className="flex-1">
         <Hero />
         <Problem />
         <Features />
@@ -22,6 +23,7 @@ export default function Home() {
         <Closing />
       </main>
       <SiteFooter />
+      <WaitlistDialog />
     </div>
   );
 }
