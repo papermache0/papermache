@@ -1,3 +1,4 @@
+import { IconRail } from "./icon-rail";
 import {
   Avatar,
   AvatarStack,
@@ -12,9 +13,10 @@ import {
 } from "./primitives";
 
 /*
- * The hero illustration: papermache at desktop size (1440 x 900). One
- * paper open in the editor, two co-authors in it, its history and data
- * room beside it.
+ * The hero illustration: papermache at desktop size (1440 x 900), inside
+ * a thin frosted glass frame that also holds the icon rail. One paper open
+ * in the editor with two co-authors in it, and its history and data room
+ * beside it.
  */
 
 const TITLE = "Cover crops and soil carbon in smallholder maize systems";
@@ -22,12 +24,17 @@ const TITLE = "Cover crops and soil carbon in smallholder maize systems";
 export function AppWindow() {
   return (
     <MockCanvas width={1440} height={900}>
-      <div className="absolute inset-0 flex flex-col overflow-hidden rad-14 border border-line bg-surface shadow-window">
-        <TitleBar />
-        <div className="grid min-h-0 flex-1 grid-cols-[calc(var(--u)*248)_1fr_calc(var(--u)*340)]">
-          <Sidebar />
-          <Editor />
-          <Inspector />
+      {/* The frame: translucent and blurred, so the glow behind it shows
+          through as frosted glass. Thin on three sides; the icon rail sets
+          its width on the left. */}
+      <div className="absolute inset-0 flex rad-20 border border-[rgb(255_255_255/0.7)] bg-[rgb(255_255_255/0.35)] py-1.5 pr-1.5 shadow-[inset_0_1px_0_rgb(255_255_255/0.6),0_30px_80px_-30px_rgb(0_0_0/0.25)] backdrop-blur-2xl backdrop-saturate-150 dark:border-[rgb(255_255_255/0.12)] dark:bg-[rgb(255_255_255/0.05)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_30px_80px_-30px_rgb(0_0_0/0.9)]">
+        <IconRail />
+        <div className="flex min-w-0 flex-1 flex-col overflow-hidden rad-14 border border-line bg-surface">
+          <TitleBar />
+          <div className="grid min-h-0 flex-1 grid-cols-[1fr_calc(var(--u)*340)]">
+            <Editor />
+            <Inspector />
+          </div>
         </div>
       </div>
     </MockCanvas>
@@ -51,59 +58,6 @@ function TitleBar() {
       </Pill>
       <AvatarStack list={[people.amara, people.kwame, people.leo, people.wen]} size={24} />
     </div>
-  );
-}
-
-function Sidebar() {
-  const nav = [
-    { label: "Papers", glyph: "doc", active: true },
-    { label: "Data rooms", glyph: "database" },
-    { label: "Compute", glyph: "chip" },
-    { label: "Published", glyph: "globe" },
-  ] as const;
-  const papers = [
-    { title: TITLE, active: true },
-    { title: "Root exudates under drought stress" },
-    { title: "A field guide to soil coring" },
-    { title: "Nitrogen budgets, 2019 to 2025" },
-  ];
-  return (
-    <aside className="flex flex-col gap-7 border-r border-line bg-sunken px-3 py-4">
-      <div className="flex items-center gap-2.5 px-2">
-        <span className="flex size-6 items-center justify-center rad-6 bg-fg fs-11 font-semibold text-page">
-          S
-        </span>
-        <span className="font-medium">Soil Ecology Lab</span>
-      </div>
-      <div className="flex items-center gap-2 rad-8 border border-line bg-surface px-2.5 py-1.5 text-fg-subtle">
-        <Glyph name="search" className="size-3.5" />
-        Search
-      </div>
-      <nav className="flex flex-col gap-0.5">
-        {nav.map((item) => (
-          <span
-            key={item.label}
-            className={`flex items-center gap-2.5 rad-8 px-2.5 py-1.5 ${"active" in item ? "bg-subtle text-fg" : "text-fg-muted"}`}
-          >
-            <Glyph name={item.glyph} className="size-4" />
-            {item.label}
-          </span>
-        ))}
-      </nav>
-      <div className="flex flex-col gap-0.5">
-        <span className="px-2.5 pb-2 fs-11 font-medium tracking-[0.06em] text-fg-subtle uppercase">
-          Recent
-        </span>
-        {papers.map((paper) => (
-          <span
-            key={paper.title}
-            className={`truncate rad-8 px-2.5 py-1.5 ${paper.active ? "text-fg" : "text-fg-muted"}`}
-          >
-            {paper.title}
-          </span>
-        ))}
-      </div>
-    </aside>
   );
 }
 

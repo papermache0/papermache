@@ -26,4 +26,5 @@ Decided 2026-11-28, updated 2026-11-29 and 2026-12-13.
 - **Whitespace and illustrations:** sections get 160 px of vertical room on desktop. Product illustrations keep desktop proportions (16:10) at every width.
 - **Waitlist in a dialog:** every call to action opens one modal dialog with the full form.
 - **Adaptive logos:** `papermache-lockup-adaptive.svg` and `papermache-wordmark-adaptive.svg` turn their navy parts Gesso in dark mode. The site uses these.
-- **Still no gradients.** Considered for the hero and declined.
+- **Still no gradients.** Considered for the hero and declined. *Superseded: see the hero glow below.*
+- **Hero glow and glass:** the hero product window sits in a frosted glass frame, with a soft blurred glow of Tissue Blue and Tissue Teal behind it that spills onto the page. This is the one place a glow is used.

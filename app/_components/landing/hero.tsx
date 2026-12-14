@@ -4,7 +4,10 @@ import { container } from "./section";
 
 export function Hero() {
   return (
-    <section aria-labelledby="hero-heading" className="pt-24 md:pt-40">
+    <section
+      aria-labelledby="hero-heading"
+      className="isolate overflow-x-clip pt-24 md:pt-40"
+    >
       <div
         className={`${container} grid gap-8 md:grid-cols-2 md:items-start md:gap-24`}
       >
@@ -27,12 +30,32 @@ export function Hero() {
         </div>
       </div>
 
-      {/* The product, aligned with the text above. The window keeps
-          desktop proportions (16:10) at every width. */}
+      {/* The product starts at the text's left edge and runs just past the
+          right of the screen. It keeps desktop proportions (16:10) at every width. */}
       <div className={`${container} mt-20 md:mt-28`}>
-        <AppWindow />
+        <div className="relative w-[calc(100%+(100vw-100%)/2+max(24px,3vw))]">
+          <Glow />
+          <AppWindow />
+        </div>
       </div>
     </section>
+  );
+}
+
+/**
+ * Soft light behind the product, spilling past its frame onto the page,
+ * equally above and below it.
+ * Two blurred tissue-colour fields; quieter in dark mode.
+ */
+function Glow() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute -inset-x-[12%] -inset-y-[20%] -z-10"
+    >
+      <div className="absolute top-[15%] left-0 h-[70%] w-[55%] rounded-full bg-tissue-blue opacity-80 blur-[140px] dark:opacity-45" />
+      <div className="absolute top-[17.5%] right-[15%] h-[65%] w-[50%] rounded-full bg-tissue-teal opacity-70 blur-[140px] dark:opacity-35" />
+    </div>
   );
 }
 
