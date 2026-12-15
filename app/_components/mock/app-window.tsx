@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  AnimatePresence,
-  motion,
-  useInView,
-  useReducedMotion,
-} from "motion/react";
+import { AnimatePresence, motion, useInView } from "motion/react";
 import type { ReactNode, RefObject } from "react";
 import { useEffect, useRef, useState } from "react";
 import { CloudCheckIcon } from "../icons/animated/cloud-check";
@@ -20,6 +15,7 @@ import {
   MockCanvas,
   people,
 } from "./primitives";
+import { useReducedMotion } from "./use-reduced-motion";
 
 /*
  * The hero illustration: papermache at desktop size (1440 x 900), inside

@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  AnimatePresence,
-  motion,
-  useInView,
-  useReducedMotion,
-} from "motion/react";
+import { AnimatePresence, motion, useInView } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import {
   ABSTRACT_WORDS,
@@ -25,6 +20,7 @@ import { IconRail } from "./icon-rail";
 import { MotionPreference } from "./motion-preference";
 import { Avatar, Glyph, MockCanvas, people, type Person } from "./primitives";
 import { type Camera, FULL, stage } from "./stage";
+import { useReducedMotion } from "./use-reduced-motion";
 
 /*
  * The "Collaborate" card: the hero's papermache window, close up, with a

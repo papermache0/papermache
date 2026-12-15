@@ -1,12 +1,13 @@
 "use client";
 
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { motion, useInView } from "motion/react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { MOVE, type Point, Pointer } from "./app-window";
 import { DataRoomWorld, type RunState, type Section } from "./data-room";
 import { MotionPreference } from "./motion-preference";
 import { MockCanvas } from "./primitives";
 import { type Camera, FULL, stage } from "./stage";
+import { useReducedMotion } from "./use-reduced-motion";
 
 /*
  * The "Store and process research data" card: the paper's data room,
