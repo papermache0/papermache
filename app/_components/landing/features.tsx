@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
-import { ComputeScene, DataScene, PublishScene } from "../mock/scenes";
+import { CodeBlock } from "../mock/code-block";
+import { SCRIPT_CODE } from "../mock/data-room";
+import { DataScene } from "../mock/data-scene";
+import { ComputeScene, PublishScene } from "../mock/scenes";
 import { WriteScene } from "../mock/write-scene";
 import { Section } from "./section";
 
@@ -16,7 +19,7 @@ const rows: [Feature, Feature][] = [
     {
       title: "Store and process research data",
       body: "Keep each paper's data and files in its data room, run your scripts against them, and scale up to on-demand compute for heavy analysis.",
-      scene: <DataScene />,
+      scene: <DataScene code={<CodeBlock code={SCRIPT_CODE} />} />,
     },
   ],
   [

@@ -1,8 +1,7 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { Doughnut, TitleBar, Tabs } from "./app-window";
 import { IconRail } from "./icon-rail";
 import { Icon, type IconName } from "./lucide";
-import { CodeBlock } from "./code-block";
 import { MockCanvas, glass } from "./primitives";
 
 /*
@@ -16,7 +15,18 @@ import { MockCanvas, glass } from "./primitives";
  * a script's run button can switch machine for that run.
  */
 
-type Section = "Database" | "Scripts" | "Files" | "Artefacts";
+export type Section = "Database" | "Scripts" | "Files" | "Artefacts";
+export type RunState = "idle" | "running" | "done";
+
+/** What the room shows: the open section, and the script's run controls. */
+export type RoomState = {
+  section: Section;
+  /** The script, already rendered as a code block (it renders on the server). */
+  code: ReactNode;
+  machine?: string;
+  menuOpen?: boolean;
+  run?: RunState;
+};
 
 const SECTIONS: { label: Section; icon: IconName }[] = [
   { label: "Database", icon: "database" },
@@ -70,28 +80,67 @@ const ROWS = Array.from({ length: 50 }, (_, n) => {
   ];
 });
 
-/** The app window at its full 16:10, open on one of the paper's tabs. */
-function Window({ tab, children }: { tab: string; children: ReactNode }) {
+/** A still of the app at its full 16:10. */
+function Frame({ children }: { children: ReactNode }) {
   return (
     <div className="relative aspect-[1440/900] overflow-hidden bg-surface">
       <MockCanvas width={1440} height={900}>
-        <div className="absolute inset-0 flex bg-fg/4 py-1.5 pr-1.5">
-          <IconRail />
-          <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden rad-14 bg-surface">
-            <TitleBar scratchpad />
-            <Tabs current={tab} />
-            {children}
-          </div>
-        </div>
+        {children}
       </MockCanvas>
     </div>
   );
 }
 
-/** The paper's Data tab: its data room, open on one section. */
-export function DataRoom({ section = "Database" }: { section?: Section }) {
+/**
+ * The app itself, open on one of the paper's tabs: the sidebar, the
+ * header and tabs, then the tab's page. `worldRef` and `overlay` let an
+ * animated scene find things in it and draw its pointer over it.
+ */
+function AppWorld({
+  tab,
+  worldRef,
+  overlay,
+  children,
+}: {
+  tab: string;
+  worldRef?: Ref<HTMLDivElement>;
+  overlay?: ReactNode;
+  children: ReactNode;
+}) {
   return (
-    <Window tab="Data">
+    <div ref={worldRef} className="absolute inset-0 flex bg-fg/4 py-1.5 pr-1.5">
+      <IconRail />
+      <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden rad-14 bg-surface">
+        <TitleBar scratchpad />
+        <Tabs current={tab} />
+        {children}
+      </div>
+      {overlay}
+    </div>
+  );
+}
+
+/** The paper's Data tab, as a still. */
+export function DataRoom(state: RoomState) {
+  return (
+    <Frame>
+      <DataRoomWorld {...state} />
+    </Frame>
+  );
+}
+
+/** The paper's Data tab: its data room, open on one section. */
+export function DataRoomWorld({
+  section,
+  code,
+  machine = "Standard",
+  menuOpen = false,
+  run = "idle",
+  worldRef,
+  overlay,
+}: RoomState & { worldRef?: Ref<HTMLDivElement>; overlay?: ReactNode }) {
+  return (
+    <AppWorld tab="Data" worldRef={worldRef} overlay={overlay}>
       {/* Room to breathe on every side. The page runs on under the
           floating section bar, which stays put as it scrolls. */}
       <div className="flex min-h-0 flex-1 gap-14 px-14 pt-6">
@@ -101,7 +150,12 @@ export function DataRoom({ section = "Database" }: { section?: Section }) {
             {/* The list keeps its place; the script, narrower than a
                 table, sits centred in the space beside it. */}
             <div className="flex min-w-0 flex-1 justify-center">
-              <ScriptView />
+              <ScriptView
+                code={code}
+                machine={machine}
+                menuOpen={menuOpen}
+                run={run}
+              />
             </div>
           </>
         ) : section === "Artefacts" ? (
@@ -119,7 +173,7 @@ export function DataRoom({ section = "Database" }: { section?: Section }) {
         )}
       </div>
       <SectionBar current={section} />
-    </Window>
+    </AppWorld>
   );
 }
 
@@ -129,12 +183,19 @@ export function DataRoom({ section = "Database" }: { section?: Section }) {
  */
 export function ComputeSettings() {
   return (
-    <Window tab="More">
-      <div className="flex min-h-0 flex-1 gap-12 px-8 pt-6">
-        <SideList title="Settings" items={SETTINGS} selected={2} add={false} />
-        <MachineView />
-      </div>
-    </Window>
+    <Frame>
+      <AppWorld tab="More">
+        <div className="flex min-h-0 flex-1 gap-12 px-8 pt-6">
+          <SideList
+            title="Settings"
+            items={SETTINGS}
+            selected={2}
+            add={false}
+          />
+          <MachineView />
+        </div>
+      </AppWorld>
+    </Frame>
   );
 }
 
@@ -196,7 +257,7 @@ function TableView() {
           hold any kind of data, so none is treated as numbers. A faint frame, very faint rules between rows and columns, and a
           firmer one under the header, which also has the page's one
           fill that isn't on something you can click. */}
-      <div className="min-h-0 flex-1 overflow-hidden">
+      <div data-focus="table" className="min-h-0 flex-1 overflow-hidden">
         <div className="overflow-hidden rad-10 border border-fg/[0.055]">
           <table className="w-full table-fixed border-separate border-spacing-0 fs-13">
             <thead>
@@ -269,6 +330,7 @@ function SectionBar({ current }: { current: Section }) {
         {SECTIONS.map((section) => (
           <span
             key={section.label}
+            data-section={section.label}
             className={`flex items-center gap-2 rad-10 px-4 py-2 fs-13 ${
               section.label === current ? "bg-fg/8 text-fg" : "text-fg-muted"
             }`}
@@ -424,7 +486,7 @@ const SCRIPTS = [
 ];
 
 // The script, long enough to run past the fold.
-const CODE = `"""Bootstrap confidence intervals for the cover crop effect on soil
+export const SCRIPT_CODE = `"""Bootstrap confidence intervals for the cover crop effect on soil
 carbon, by depth, from paired plots in the 2026 cores."""
 
 import numpy as np
@@ -479,23 +541,70 @@ print(summary.round(1))`;
  * estimate: that would mean reading the script and every table it reads.
  * Past runs live in History, so they outlast the script.
  */
-function ScriptView() {
+function ScriptView({
+  code,
+  machine,
+  menuOpen,
+  run,
+}: {
+  code: ReactNode;
+  machine: string;
+  menuOpen: boolean;
+  run: RunState;
+}) {
   return (
     <section className="flex w-full max-w-[calc(var(--u)*760)] min-w-0 flex-col">
       <header className="flex items-center gap-2 pb-3">
         <p className="min-w-0 flex-1 fs-18 font-medium text-fg">
           bootstrap_ci.py
         </p>
-        <Button icon="cpu">Standard</Button>
-        <span className="flex items-center gap-2 rad-8 bg-fg px-3.5 py-1.5 fs-13 text-page">
-          <Icon name="play" className="size-3.5" />
-          Run
+        <span data-focus="machine" className="relative">
+          <Button icon="cpu">{machine}</Button>
+          {menuOpen && <MachineMenu current={machine} />}
+        </span>
+        <span
+          data-focus="run"
+          className="flex items-center gap-2 rad-8 bg-fg px-3.5 py-1.5 fs-13 text-page"
+        >
+          {run === "running" ? (
+            <Icon name="loader" className="size-3.5 animate-spin" />
+          ) : run === "done" ? (
+            <Icon name="check" className="size-3.5" />
+          ) : (
+            <Icon name="play" className="size-3.5" />
+          )}
+          {run === "running" ? "Running" : run === "done" ? "Done" : "Run"}
         </span>
       </header>
-      <div className="min-h-0 flex-1 overflow-hidden">
-        <CodeBlock code={CODE} />
+      <div data-focus="code" className="min-h-0 flex-1 overflow-hidden">
+        {code}
       </div>
     </section>
+  );
+}
+
+/** The machines a run can switch to, under the machine button. */
+function MachineMenu({ current }: { current: string }) {
+  return (
+    <span className="absolute top-full right-0 z-10 mt-2 flex w-[calc(var(--u)*260)] flex-col rad-12 border border-fg/8 bg-surface p-1.5 shadow-[0_16px_40px_-16px_rgb(0_0_0/0.3)]">
+      {MACHINES.map((option) => (
+        <span
+          key={option.name}
+          data-machine={option.name}
+          className={`flex items-center gap-2 rad-8 px-3 py-2 ${
+            option.name === current ? "bg-fg/6" : ""
+          }`}
+        >
+          <span className="min-w-0 flex-1">
+            <span className="block fs-13 text-fg">{option.name}</span>
+            <span className="block fs-12 text-fg-muted">{option.specs}</span>
+          </span>
+          {option.name === current && (
+            <Icon name="check" className="size-4 text-fg" />
+          )}
+        </span>
+      ))}
+    </span>
   );
 }
 
@@ -534,7 +643,10 @@ function ArtefactView() {
         <Button icon="download">Download</Button>
       </header>
       {/* The artefact is an image, so it sits apart from the toolbar. */}
-      <figure className="mt-6 rad-10 border border-fg/[0.055] bg-fg/[0.015] px-8 pt-8 pb-7">
+      <figure
+        data-focus="figure"
+        className="mt-6 rad-10 border border-fg/[0.055] bg-fg/[0.015] px-8 pt-8 pb-7"
+      >
         <DepthPlot />
       </figure>
     </section>
