@@ -14,8 +14,8 @@ const rows: [Feature, Feature][] = [
       scene: <WriteScene />,
     },
     {
-      title: "Keep data beside the paper",
-      body: "Every paper gets its own data room, and your organisation gets one more for shared datasets. Each starts at 10 GB.",
+      title: "Store and process research data",
+      body: "Keep each paper's data and files in its data room, run your scripts against them, and scale up to on-demand compute for heavy analysis.",
       scene: <DataScene />,
     },
   ],
@@ -90,14 +90,17 @@ function Card({ feature, wide }: { feature: Feature; wide: boolean }) {
         <div className="absolute top-[12%] right-0 h-[80%] w-[55%] rounded-full bg-tissue-teal opacity-50 blur-[70px] dark:opacity-25" />
       </div>
       {/* The close-up is drawn at the width of a widened card (two thirds
-          of the row) and cut off on the right, so it never rescales. */}
+          of the row) and cut off on the right, so it never rescales. It
+          takes whatever height the text leaves, so when a widened card's
+          text wraps onto fewer lines, the close-up shows more. */}
       <div
         aria-hidden="true"
-        className={`overflow-hidden [mask-image:linear-gradient(to_bottom,black_60%,transparent)] ${fill} rounded-[16px] bg-surface`}
+        className={`min-h-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_bottom,black_60%,transparent)] ${fill} rounded-[16px] bg-surface`}
       >
         <div className="md:w-[67cqw]">{feature.scene}</div>
       </div>
-      <div className={`flex-1 px-6 pt-5 pb-6 md:px-7`}>
+      {/* The text rests on the card's base. */}
+      <div className="flex-none px-6 pt-5 pb-6 md:px-7">
         <h3 className="text-[20px] leading-[1.3] font-medium tracking-[-0.015em]">
           {feature.title}
         </h3>

@@ -472,13 +472,13 @@ export function TitleBar({ scratchpad = false }: { scratchpad?: boolean }) {
   );
 }
 
-// The writing first, then what it rests on (data, code, sources), then
-// the conversation about it, then its record, then everything else (settings, contributors, publishing)
-// under More.
+// The writing first, then what it rests on (its data room, which holds its
+// scripts too, and its sources), then the conversation about it, then its
+// record, then everything else (settings, contributors, publishing) under
+// More.
 const TABS: { label: string; indicator?: ReactNode; unread?: boolean }[] = [
   { label: "Paper" },
-  { label: "Database", indicator: <Doughnut used={0.32} /> },
-  { label: "Scripts", indicator: <Count n={7} /> },
+  { label: "Data", indicator: <Doughnut used={0.32} /> },
   { label: "References", indicator: <Count n={42} /> },
   { label: "Discussions", indicator: <Count n={438} />, unread: true },
   { label: "History" },
