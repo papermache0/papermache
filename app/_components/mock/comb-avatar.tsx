@@ -19,6 +19,7 @@ export function CombAvatar({ size = 32 }: { size?: number }) {
         alt=""
         width={20}
         height={20}
+        loading="eager"
         className="size-[62.5%]"
       />
     </span>

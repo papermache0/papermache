@@ -1,22 +1,26 @@
 import type { ReactNode, Ref } from "react";
 import { AppWorld, Frame } from "./app-world";
-import { CombAvatar } from "./comb-avatar";
-import { Button, type Option, Select } from "./controls";
+import { Count } from "./app-window";
+import { ContributorAvatar } from "./contributor-avatar";
+import { Select } from "./controls";
 import {
   CONTRIBUTORS,
-  contributions,
   type ContributorId,
   type Counts,
   type Domain,
   DOMAINS,
-  type Entry,
-  LOG,
   type Range,
   RANGES,
   total,
-  type When,
 } from "./history-data";
-import { Avatar } from "./primitives";
+import {
+  FilterButton,
+  FilterSection,
+  type FilterState,
+  matches,
+  NO_FILTER,
+} from "./history-filter";
+import { contributions, type Entry, LOG } from "./history-log";
 
 /*
  * The paper's History tab. On the left, what was done, newest first, as
@@ -27,18 +31,13 @@ import { Avatar } from "./primitives";
 
 type Menu = "range" | "filter";
 
-export type HistoryState = {
+export type HistoryState = FilterState & {
   range: Range;
-  who: ContributorId | "all";
-  when: When;
-  domain: Domain | "all";
   /** The menu that's open, if any. */
   menu?: Menu;
   /** Whose bar is under the pointer, if any. */
   hover?: ContributorId;
 };
-
-const NO_FILTER = { who: "all", when: "any", domain: "all" } as const;
 
 export const HISTORY: HistoryState = {
   range: "12w",
@@ -101,11 +100,7 @@ function Name({ id, titles = false }: { id: ContributorId; titles?: boolean }) {
     <span className="font-medium text-fg">
       <span className="whitespace-nowrap">
         <span className="relative -top-px mr-1.5 inline-flex align-middle">
-          {person ? (
-            <Avatar person={person} size={18} />
-          ) : (
-            <CombAvatar size={18} />
-          )}
+          <ContributorAvatar id={id} size={18} />
         </span>
         {first}
       </span>
@@ -213,124 +208,41 @@ function Distribution({ counts }: { counts: Counts }) {
 
 /* Activity --------------------------------------------------------------- */
 
+/** More entries than the window is tall; the rest load on scrolling. */
+const PAGE = 20;
+
 function Activity({ state, onChange }: ViewProps) {
-  const { who, when, domain } = state;
-  const entries = LOG.filter(
-    (entry) =>
-      (who === "all" || entry.who === who) &&
-      (when === "any" || entry.day === when) &&
-      (domain === "all" || entry.domain === domain),
-  );
+  const entries = LOG.filter((entry) => matches(entry, state));
   return (
     <section
       data-focus="activity"
       className="flex w-[calc(var(--u)*660)] flex-none flex-col"
     >
       <header className="flex items-center justify-between">
-        <p className="fs-18 font-medium text-fg">Activity</p>
-        <Filter state={state} onChange={onChange} />
+        <p className="flex items-baseline gap-2 fs-18 font-medium text-fg">
+          Activity
+          <Count n={entries.length} />
+        </p>
+        <FilterButton
+          state={state}
+          open={state.menu === "filter"}
+          onToggle={toggle(state, "filter", onChange)}
+        />
       </header>
+      <FilterSection
+        state={state}
+        open={state.menu === "filter"}
+        onChange={onChange}
+      />
       <ul className="flex min-h-0 flex-1 flex-col gap-6.75 overflow-hidden pt-7">
-        {entries.map((entry) => (
-          <LogEntry key={entry.who + entry.time} entry={entry} />
+        {entries.slice(0, PAGE).map((entry, i) => (
+          <LogEntry key={i} entry={entry} />
         ))}
         {entries.length === 0 && (
           <li className="fs-14 text-fg-muted">No activity matches.</li>
         )}
       </ul>
     </section>
-  );
-}
-
-/** One button for every filter. It says how many are on. */
-function Filter({ state, onChange }: ViewProps) {
-  const { who, when, domain } = state;
-  const on = [who !== "all", when !== "any", domain !== "all"].filter(
-    Boolean,
-  ).length;
-  return (
-    <span className="relative">
-      <Button icon="filter" onPress={toggle(state, "filter", onChange)}>
-        {on === 0 ? "Filter" : `Filter (${on})`}
-      </Button>
-      {state.menu === "filter" && (
-        <span className="absolute top-full right-0 z-10 mt-2 flex w-[calc(var(--u)*340)] flex-col gap-5 rad-14 border border-fg/8 bg-surface p-5 shadow-[0_16px_40px_-16px_rgb(0_0_0/0.3)]">
-          <Choices
-            title="Contributor"
-            options={[
-              { value: "all", label: "Everyone" },
-              ...CONTRIBUTORS.map(({ id, person }) => ({
-                value: id,
-                label: person?.name ?? "Comb",
-              })),
-            ]}
-            value={who}
-            onSelect={(next) => onChange?.({ who: next })}
-          />
-          <Choices
-            title="Date"
-            options={[
-              { value: "any", label: "Any time" },
-              { value: "today", label: "Today" },
-              { value: "yesterday", label: "Yesterday" },
-            ]}
-            value={when}
-            onSelect={(next) => onChange?.({ when: next })}
-          />
-          <Choices
-            title="Domain"
-            options={[
-              { value: "all", label: "All" },
-              ...DOMAINS.map((value) => ({ value, label: value })),
-            ]}
-            value={domain}
-            onSelect={(next) => onChange?.({ domain: next })}
-          />
-          {on > 0 && (
-            <span
-              data-option="clear"
-              onClick={() => onChange?.(NO_FILTER)}
-              className="self-start fs-13 text-fg-muted"
-            >
-              Clear filters
-            </span>
-          )}
-        </span>
-      )}
-    </span>
-  );
-}
-
-/** One filter's options, with the chosen one filled. */
-function Choices<T extends string>({
-  title,
-  options,
-  value,
-  onSelect,
-}: {
-  title: string;
-  options: Option<T>[];
-  value: T;
-  onSelect: (value: T) => void;
-}) {
-  return (
-    <span className="flex flex-col gap-2">
-      <span className="fs-12 text-fg-subtle">{title}</span>
-      <span className="flex flex-wrap gap-1.5">
-        {options.map((option) => (
-          <span
-            key={option.value}
-            data-option={option.value}
-            onClick={() => onSelect(option.value)}
-            className={`rad-8 px-2.5 py-1.5 fs-13 leading-none ${
-              option.value === value ? "bg-fg text-page" : "bg-fg/5 text-fg"
-            }`}
-          >
-            {option.label}
-          </span>
-        ))}
-      </span>
-    </span>
   );
 }
 

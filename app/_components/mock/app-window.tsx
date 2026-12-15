@@ -481,6 +481,15 @@ const TABS: { label: string; indicator?: ReactNode; unread?: boolean }[] = [
   { label: "More" },
 ];
 
+/** The look of a tab, shared with anything else that's picked like one. */
+export function tabButton(selected: boolean) {
+  return `flex h-7 items-center gap-2 rad-7 border fs-13 leading-none ${
+    selected
+      ? "border-fg/10 bg-fg/10 font-medium text-fg"
+      : "border-fg/5 bg-fg/4 text-fg-muted"
+  }`;
+}
+
 /**
  * The paper's sections, as small secondary buttons: a 5% fill of the text
  * colour and a faint border. The selected tab (Paper) doubles the fill and
@@ -495,11 +504,7 @@ export function Tabs({ current = "Paper" }: { current?: string }) {
           <span
             key={label}
             data-tab={label}
-            className={`relative flex h-7 items-center gap-2 rad-7 border px-3 fs-13 leading-none ${
-              selected
-                ? "border-fg/10 bg-fg/10 font-medium text-fg"
-                : "border-fg/5 bg-fg/4 text-fg-muted"
-            }`}
+            className={`relative px-3 ${tabButton(selected)}`}
           >
             {label}
             {indicator}
@@ -548,9 +553,11 @@ export function Doughnut({
 }
 
 /** A count beside a tab label, such as the number of references. */
-function Count({ n }: { n: number }) {
+export function Count({ n }: { n: number }) {
   return (
-    <span className="fs-11 font-medium text-fg-subtle tabular-nums">{n}</span>
+    <span className="fs-11 font-medium text-fg-subtle tabular-nums">
+      {n.toLocaleString("en-US")}
+    </span>
   );
 }
 
