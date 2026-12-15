@@ -1,22 +1,28 @@
+import type { ReactNode } from "react";
 import { Doughnut, TitleBar, Tabs } from "./app-window";
 import { IconRail } from "./icon-rail";
 import { Icon, type IconName } from "./lucide";
+import { CodeBlock } from "./code-block";
 import { MockCanvas, glass } from "./primitives";
 
 /*
- * The paper's Data tab: its data room. Five sections (Database, Scripts,
- * Files, Artefacts, Compute) in a frosted bar floating at the foot of the
- * page, with the room's storage beside them. A list down the left holds
- * the open section's items; the main area shows the selected one at full
- * size. No borders or rules: space and soft fills keep things apart.
+ * The paper's Data tab: its data room. Four sections (Database, Scripts,
+ * Files, Artefacts) in a frosted bar floating at the foot of the page,
+ * with the room's storage beside them. A list down the left holds the
+ * open section's items; the main area shows the selected one at full
+ * size. Fills mark only what you can click; faint rules do the rest.
+ *
+ * Compute is a setting, so it lives in the paper's settings under More;
+ * a script's run button can switch machine for that run.
  */
 
-const SECTIONS: { label: string; icon: IconName }[] = [
+type Section = "Database" | "Scripts" | "Files" | "Artefacts";
+
+const SECTIONS: { label: Section; icon: IconName }[] = [
   { label: "Database", icon: "database" },
   { label: "Scripts", icon: "code" },
   { label: "Files", icon: "file" },
   { label: "Artefacts", icon: "chart" },
-  { label: "Compute", icon: "cpu" },
 ];
 
 // A paper's tables are spreadsheets, so the list needs only their names.
@@ -43,7 +49,7 @@ const COLUMNS = [
 ];
 
 // The first page: 50 of the table's 576 rows, three depths per plot.
-const DEPTHS = ["0–10", "10–20", "20–30"];
+const DEPTHS = ["0-10", "10-20", "20-30"];
 const DISTRICTS = ["Kakamega", "Bungoma", "Busia"];
 const ROWS = Array.from({ length: 50 }, (_, n) => {
   const plot = Math.floor(n / 3) + 1;
@@ -64,8 +70,8 @@ const ROWS = Array.from({ length: 50 }, (_, n) => {
   ];
 });
 
-/** The data room inside the app window, at the window's full 16:10. */
-export function DataRoom() {
+/** The app window at its full 16:10, open on one of the paper's tabs. */
+function Window({ tab, children }: { tab: string; children: ReactNode }) {
   return (
     <div className="relative aspect-[1440/900] overflow-hidden bg-surface">
       <MockCanvas width={1440} height={900}>
@@ -73,14 +79,8 @@ export function DataRoom() {
           <IconRail />
           <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden rad-14 bg-surface">
             <TitleBar scratchpad />
-            <Tabs current="Data" />
-            {/* Room to breathe on every side. The page runs on under the
-                floating section bar, which stays put as it scrolls. */}
-            <div className="flex min-h-0 flex-1 gap-12 px-8 pt-6">
-              <SideList />
-              <TableView />
-            </div>
-            <SectionBar />
+            <Tabs current={tab} />
+            {children}
           </div>
         </div>
       </MockCanvas>
@@ -88,25 +88,80 @@ export function DataRoom() {
   );
 }
 
-/** The open section's items: here, the paper's tables by name. */
-function SideList() {
+/** The paper's Data tab: its data room, open on one section. */
+export function DataRoom({ section = "Database" }: { section?: Section }) {
+  return (
+    <Window tab="Data">
+      {/* Room to breathe on every side. The page runs on under the
+          floating section bar, which stays put as it scrolls. */}
+      <div className="flex min-h-0 flex-1 gap-14 px-14 pt-6">
+        {section === "Scripts" ? (
+          <>
+            <SideList title="Scripts" items={SCRIPTS} />
+            {/* The list keeps its place; the script, narrower than a
+                table, sits centred in the space beside it. */}
+            <div className="flex min-w-0 flex-1 justify-center">
+              <ScriptView />
+            </div>
+          </>
+        ) : (
+          <>
+            <SideList title="Tables" items={TABLES} />
+            <TableView />
+          </>
+        )}
+      </div>
+      <SectionBar current={section} />
+    </Window>
+  );
+}
+
+/**
+ * The paper's settings, under More, open on Compute: the machine its
+ * scripts run on unless a run picks another.
+ */
+export function ComputeSettings() {
+  return (
+    <Window tab="More">
+      <div className="flex min-h-0 flex-1 gap-12 px-8 pt-6">
+        <SideList title="Settings" items={SETTINGS} selected={2} add={false} />
+        <MachineView />
+      </div>
+    </Window>
+  );
+}
+
+/** A list of items by name, with the open one filled. */
+function SideList({
+  title,
+  items,
+  selected = 0,
+  add = true,
+}: {
+  title: string;
+  items: string[];
+  selected?: number;
+  add?: boolean;
+}) {
   return (
     <aside className="flex w-[calc(var(--u)*200)] flex-none flex-col">
       <div className="flex items-center justify-between pb-3 pl-3">
         <span className="fs-12 font-medium tracking-[0.06em] text-fg-subtle uppercase">
-          Tables
+          {title}
         </span>
-        <span className="flex gap-3 text-fg-muted">
-          <Icon name="search" className="size-4" />
-          <Icon name="plus" className="size-4" />
-        </span>
+        {add && (
+          <span className="flex gap-3 text-fg-muted">
+            <Icon name="search" className="size-4" />
+            <Icon name="plus" className="size-4" />
+          </span>
+        )}
       </div>
       <ul className="flex flex-col gap-0.5">
-        {TABLES.map((name, i) => (
+        {items.map((name, i) => (
           <li
-            key={name}
+            key={i}
             className={`truncate rad-8 px-3 py-2 fs-14 ${
-              i === 0 ? "bg-fg/6 text-fg" : "text-fg-muted"
+              i === selected ? "bg-fg/6 text-fg" : "text-fg-muted"
             }`}
           >
             {name}
@@ -198,17 +253,17 @@ function Button({ icon, children }: { icon: IconName; children: string }) {
  * of the page, like the name pills, with the room's storage on the right:
  * it's the whole room's, not any one section's.
  */
-function SectionBar() {
+function SectionBar({ current }: { current: Section }) {
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center">
       <nav
         className={`${glass} flex items-center gap-1 rad-16 bg-[rgb(255_255_255/0.55)] p-1.5 dark:bg-[rgb(255_255_255/0.08)]`}
       >
-        {SECTIONS.map((section, i) => (
+        {SECTIONS.map((section) => (
           <span
             key={section.label}
             className={`flex items-center gap-2 rad-10 px-4 py-2 fs-13 ${
-              i === 0 ? "bg-fg/8 text-fg" : "text-fg-muted"
+              section.label === current ? "bg-fg/8 text-fg" : "text-fg-muted"
             }`}
           >
             <Icon name={section.icon} className="size-4.5" />
@@ -221,5 +276,218 @@ function SectionBar() {
         </span>
       </nav>
     </div>
+  );
+}
+
+/* Compute ---------------------------------------------------------------- */
+
+// The paper's settings, under More.
+const SETTINGS = ["General", "Contributors", "Compute", "Publishing"];
+
+// From small to large. Each estimate is for the same reference task, so
+// the options compare: a bigger machine costs more a minute but can finish
+// sooner, and the estimated cost shows when that pays.
+const MACHINES = [
+  {
+    name: "Small",
+    specs: "2 CPU cores, 8 GB memory",
+    rate: "$0.002",
+    time: "42 min",
+    cost: "$0.08",
+  },
+  {
+    name: "Standard",
+    specs: "8 CPU cores, 32 GB memory",
+    rate: "$0.007",
+    time: "11 min",
+    cost: "$0.08",
+    recommended: true,
+  },
+  {
+    name: "Large",
+    specs: "32 CPU cores, 128 GB memory",
+    rate: "$0.027",
+    time: "4 min",
+    cost: "$0.11",
+  },
+  {
+    name: "High memory",
+    specs: "16 CPU cores, 256 GB memory",
+    rate: "$0.030",
+    time: "7 min",
+    cost: "$0.21",
+  },
+  {
+    name: "GPU",
+    specs: "1 GPU with 24 GB, 8 CPU cores, 32 GB memory",
+    rate: "$0.016",
+    time: "11 min",
+    cost: "$0.18",
+    note: "No faster for this task",
+  },
+];
+
+const GRID =
+  "grid grid-cols-[calc(var(--u)*36)_1fr_calc(var(--u)*150)_calc(var(--u)*130)_calc(var(--u)*130)] items-center";
+
+/**
+ * The machines the paper's scripts can run on, one recommended and chosen
+ * as the default. Each shows its price a minute and what the reference
+ * task would take and cost on it.
+ */
+function MachineView() {
+  return (
+    <section className="flex min-w-0 flex-1 flex-col">
+      <header className="flex items-center gap-2 pb-3">
+        <p className="min-w-0 flex-1 fs-18 font-medium text-fg">
+          Default machine
+        </p>
+        <span className="fs-13 text-fg-muted">$24.60 of credit left</span>
+      </header>
+      <p className="max-w-[60ch] fs-13 leading-[1.6] text-fg-muted">
+        Scripts run on this machine unless you pick another for a run. Estimates
+        are for a reference task: 10,000 bootstrap resamples over 100,000 rows.
+      </p>
+      <div
+        className={`${GRID} mt-6 px-4 pb-2 fs-13 font-medium text-fg-subtle`}
+      >
+        <span />
+        <span>Machine</span>
+        <span>Price a minute</span>
+        <span>Est. time</span>
+        <span>Est. cost</span>
+      </div>
+      <ul className="flex flex-col gap-2">
+        {MACHINES.map((machine) => {
+          const selected = machine.recommended;
+          return (
+            <li
+              key={machine.name}
+              className={`${GRID} rad-12 border px-4 py-3.5 fs-14 ${
+                selected
+                  ? "border-fg/20 bg-fg/[0.04]"
+                  : "border-fg/[0.06] bg-fg/[0.015]"
+              }`}
+            >
+              <span
+                className={`flex size-4.5 items-center justify-center rounded-full border-2 ${
+                  selected ? "border-fg" : "border-fg/25"
+                }`}
+              >
+                {selected && <span className="size-2 rounded-full bg-fg" />}
+              </span>
+              <span className="min-w-0">
+                <span className="flex items-center gap-2">
+                  <span className="font-medium text-fg">{machine.name}</span>
+                  {machine.recommended && (
+                    <span className="rounded-full bg-tissue-teal/25 px-2 py-0.5 fs-11 font-medium text-fg">
+                      Recommended
+                    </span>
+                  )}
+                </span>
+                <span className="mt-0.5 block fs-13 text-fg-muted">
+                  {machine.specs}
+                </span>
+              </span>
+              <span className="text-fg/85">{machine.rate}</span>
+              <span className="text-fg/85">
+                {machine.time}
+                {machine.note && (
+                  <span className="block fs-12 text-fg-subtle">
+                    {machine.note}
+                  </span>
+                )}
+              </span>
+              <span className="text-fg/85">{machine.cost}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+/* Scripts ---------------------------------------------------------------- */
+
+const SCRIPTS = [
+  "bootstrap_ci.py",
+  "clean_cores.py",
+  "fit_depth_model.py",
+  "plot_depth_profile.py",
+];
+
+// The script, long enough to run past the fold.
+const CODE = `"""Bootstrap confidence intervals for the cover crop effect on soil
+carbon, by depth, from paired plots in the 2026 cores."""
+
+import numpy as np
+import pandas as pd
+
+RESAMPLES = 10_000
+SEED = 2026
+DEPTHS = ["0-10", "10-20", "20-30"]
+
+# Paired plots: cover crop against control, by depth.
+cores = query("SELECT * FROM soil_cores_2026")
+plots = query("SELECT plot, district, pair_id FROM plots")
+cores = cores.merge(plots, on="plot")
+
+def carbon_stock(frame):
+    """Soil carbon stock in t C/ha for each core."""
+    thickness = frame["depth_cm"].map({d: 10 for d in DEPTHS})
+    return frame["bulk_density"] * frame["soc_g_kg"] * thickness * 0.1
+
+cores["stock"] = carbon_stock(cores)
+
+def gain(sample):
+    """Mean stock under cover crop minus control, for each depth."""
+    means = sample.groupby(["depth_cm", "treatment"])["stock"].mean()
+    by_depth = means.unstack()
+    return by_depth["cover"] - by_depth["control"]
+
+rng = np.random.default_rng(SEED)
+pairs = cores["pair_id"].unique()
+by_pair = cores.set_index("pair_id")
+
+draws = []
+for _ in range(RESAMPLES):
+    picked = rng.choice(pairs, size=len(pairs), replace=True)
+    sample = by_pair.loc[picked].reset_index()
+    draws.append(gain(sample))
+
+draws = pd.DataFrame(draws)[DEPTHS]
+summary = pd.DataFrame({
+    "gain": gain(cores)[DEPTHS],
+    "low": draws.quantile(0.025),
+    "high": draws.quantile(0.975),
+})
+summary["holds"] = summary["low"] > 0
+
+summary.to_csv("ci_by_depth.csv")
+print(summary.round(1))`;
+
+/**
+ * The selected script: its code, and how it runs. Beside the run button
+ * is the machine, the paper's default unless switched for this run. No
+ * estimate: that would mean reading the script and every table it reads.
+ * Past runs live in History, so they outlast the script.
+ */
+function ScriptView() {
+  return (
+    <section className="flex w-full max-w-[calc(var(--u)*760)] min-w-0 flex-col">
+      <header className="flex items-center gap-2 pb-3">
+        <p className="min-w-0 flex-1 fs-18 font-medium text-fg">
+          bootstrap_ci.py
+        </p>
+        <Button icon="cpu">Standard</Button>
+        <span className="flex items-center gap-2 rad-8 bg-fg px-3.5 py-1.5 fs-13 text-page">
+          <Icon name="play" className="size-3.5" />
+          Run
+        </span>
+      </header>
+      <div className="min-h-0 flex-1 overflow-hidden">
+        <CodeBlock code={CODE} />
+      </div>
+    </section>
   );
 }
