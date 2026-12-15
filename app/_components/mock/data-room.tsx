@@ -1,8 +1,9 @@
 import type { ReactNode, Ref } from "react";
-import { Doughnut, TitleBar, Tabs } from "./app-window";
-import { IconRail } from "./icon-rail";
+import { Doughnut } from "./app-window";
+import { Button } from "./controls";
+import { AppWorld, Frame } from "./app-world";
 import { Icon, type IconName } from "./lucide";
-import { MockCanvas, glass } from "./primitives";
+import { glass } from "./primitives";
 
 /*
  * The paper's Data tab: its data room. Four sections (Database, Scripts,
@@ -79,46 +80,6 @@ const ROWS = Array.from({ length: 50 }, (_, n) => {
     density.toFixed(2),
   ];
 });
-
-/** A still of the app at its full 16:10. */
-function Frame({ children }: { children: ReactNode }) {
-  return (
-    <div className="relative aspect-[1440/900] overflow-hidden bg-surface">
-      <MockCanvas width={1440} height={900}>
-        {children}
-      </MockCanvas>
-    </div>
-  );
-}
-
-/**
- * The app itself, open on one of the paper's tabs: the sidebar, the
- * header and tabs, then the tab's page. `worldRef` and `overlay` let an
- * animated scene find things in it and draw its pointer over it.
- */
-function AppWorld({
-  tab,
-  worldRef,
-  overlay,
-  children,
-}: {
-  tab: string;
-  worldRef?: Ref<HTMLDivElement>;
-  overlay?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <div ref={worldRef} className="absolute inset-0 flex bg-fg/4 py-1.5 pr-1.5">
-      <IconRail />
-      <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden rad-14 bg-surface">
-        <TitleBar scratchpad />
-        <Tabs current={tab} />
-        {children}
-      </div>
-      {overlay}
-    </div>
-  );
-}
 
 /** The paper's Data tab, as a still. */
 export function DataRoom(state: RoomState) {
@@ -303,16 +264,6 @@ function TableView() {
         </footer>
       </div>
     </section>
-  );
-}
-
-/** A secondary button: a soft fill, no border. */
-function Button({ icon, children }: { icon: IconName; children: string }) {
-  return (
-    <span className="flex items-center gap-2 rad-8 bg-fg/5 px-3 py-1.5 fs-13 text-fg">
-      <Icon name={icon} className="size-4 text-fg-muted" />
-      {children}
-    </span>
   );
 }
 

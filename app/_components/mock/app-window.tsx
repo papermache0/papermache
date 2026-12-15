@@ -45,16 +45,16 @@ const TITLE =
 export const AUTHORS = [
   {
     person: people.mildred,
-    name: "Mildred Ng'ang'a, MSc",
+    name: people.mildred.fullName,
     presence: "online",
   },
   {
     person: people.meshach,
-    name: "Meshach Ojo, MSc",
+    name: people.meshach.fullName,
     presence: "online",
   },
-  { person: people.wen, name: "Dr. Wen Li, PhD", presence: "online" },
-  { person: people.leo, name: "Prof. Leo Brandt, PhD", presence: "away" },
+  { person: people.wen, name: people.wen.fullName, presence: "online" },
+  { person: people.leo, name: people.leo.fullName, presence: "away" },
 ] as const;
 
 const ABSTRACT =

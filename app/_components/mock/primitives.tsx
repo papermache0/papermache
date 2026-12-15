@@ -55,6 +55,8 @@ export function MockCanvas({
 export type Person = {
   initials: string;
   name: string;
+  /** With titles, as it appears on the paper. */
+  fullName: string;
   tone: AvatarTone;
   photo?: string;
 };
@@ -64,30 +66,35 @@ export const people = {
   mildred: {
     initials: "MN",
     name: "Mildred Ng'ang'a",
+    fullName: "Mildred Ng'ang'a, MSc",
     tone: "blue",
     photo: "/mock/avatars/mildred.jpg",
   },
   meshach: {
     initials: "MO",
     name: "Meshach Ojo",
+    fullName: "Meshach Ojo, MSc",
     tone: "teal",
     photo: "/mock/avatars/meshach.jpg",
   },
   leo: {
     initials: "LB",
     name: "Leo Brandt",
+    fullName: "Prof. Leo Brandt, PhD",
     tone: "orange",
     photo: "/mock/avatars/leo.jpg",
   },
   wen: {
     initials: "WL",
     name: "Wen Li",
+    fullName: "Dr. Wen Li, PhD",
     tone: "pink",
     photo: "/mock/avatars/wen.jpg",
   },
   nia: {
     initials: "NM",
     name: "Nia Mwangi",
+    fullName: "Nia Mwangi, MSc",
     tone: "blue",
     photo: "/mock/avatars/nia.jpg",
   },

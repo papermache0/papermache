@@ -6,7 +6,6 @@ import {
   useInView,
   useReducedMotion,
 } from "motion/react";
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import {
   ABSTRACT_WORDS,
@@ -21,6 +20,7 @@ import {
   useTyping,
   WEN_TYPING,
 } from "./app-window";
+import { CombAvatar } from "./comb-avatar";
 import { IconRail } from "./icon-rail";
 import { MotionPreference } from "./motion-preference";
 import { Avatar, Glyph, MockCanvas, people, type Person } from "./primitives";
@@ -479,24 +479,6 @@ function DateDivider({ label }: { label: string }) {
       {label}
       <span className="h-px flex-1 bg-fg/10" />
     </li>
-  );
-}
-
-/**
- * The agent's avatar: the papermache mark inset on a soft disc, at the
- * people's avatar size, like a headshot on its backdrop.
- */
-function CombAvatar() {
-  return (
-    <span className="flex size-8 flex-none items-center justify-center rounded-full bg-fg/7">
-      <Image
-        src="/papermache-mark.svg"
-        alt=""
-        width={20}
-        height={20}
-        className="size-5"
-      />
-    </span>
   );
 }
 
