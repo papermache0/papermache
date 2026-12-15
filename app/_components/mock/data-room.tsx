@@ -104,6 +104,13 @@ export function DataRoom({ section = "Database" }: { section?: Section }) {
               <ScriptView />
             </div>
           </>
+        ) : section === "Artefacts" ? (
+          <>
+            <SideList title="Artefacts" items={ARTEFACTS} />
+            <div className="flex min-w-0 flex-1 justify-center">
+              <ArtefactView />
+            </div>
+          </>
         ) : (
           <>
             <SideList title="Tables" items={TABLES} />
@@ -489,5 +496,169 @@ function ScriptView() {
         <CodeBlock code={CODE} />
       </div>
     </section>
+  );
+}
+
+/* Artefacts -------------------------------------------------------------- */
+
+// What the room's scripts have produced.
+const ARTEFACTS = [
+  "depth_profile.png",
+  "ci_by_depth.csv",
+  "gain_by_district.png",
+  "model_summary.txt",
+  "residuals.png",
+];
+
+// The plot's data: bootstrap_ci.py's gain in carbon stock under cover crop,
+// with its 95% interval, for each depth. Illustrative, and in step with
+// Comb's reply in the discussion: the top layer holds, the deepest
+// crosses zero.
+const GAINS = [
+  { depth: "0-10 cm", gain: 8.4, low: 6.1, high: 10.7 },
+  { depth: "10-20 cm", gain: 3.2, low: 0.6, high: 5.8 },
+  { depth: "20-30 cm", gain: 1.1, low: -1.4, high: 3.6 },
+];
+
+/**
+ * The selected artefact, shown as itself: here a plot, at a readable
+ * size.
+ */
+function ArtefactView() {
+  return (
+    <section className="flex w-full max-w-[calc(var(--u)*760)] min-w-0 flex-col">
+      <header className="flex items-center gap-2 pb-3">
+        <p className="min-w-0 flex-1 fs-18 font-medium text-fg">
+          depth_profile.png
+        </p>
+        <Button icon="download">Download</Button>
+      </header>
+      {/* The artefact is an image, so it sits apart from the toolbar. */}
+      <figure className="mt-6 rad-10 border border-fg/[0.055] bg-fg/[0.015] px-8 pt-8 pb-7">
+        <DepthPlot />
+      </figure>
+    </section>
+  );
+}
+
+// Plot geometry, in the SVG's own units.
+const PLOT = {
+  width: 680,
+  height: 440,
+  left: 92,
+  right: 24,
+  top: 76,
+  bottom: 64,
+};
+const X_MIN = -4;
+const X_MAX = 12;
+const TICKS = [-4, 0, 4, 8, 12];
+
+function x(value: number) {
+  const span = PLOT.width - PLOT.left - PLOT.right;
+  return PLOT.left + ((value - X_MIN) / (X_MAX - X_MIN)) * span;
+}
+
+/**
+ * A dot-and-interval plot, one row per depth: the gain as a dot, its 95%
+ * interval as a line with end caps, the number beside it. A dashed line
+ * marks no effect. One series, so no legend; text stays in text colours.
+ */
+function DepthPlot() {
+  const rows = GAINS.length;
+  const band = (PLOT.height - PLOT.top - PLOT.bottom) / rows;
+  const y = (i: number) => PLOT.top + band * (i + 0.5);
+  return (
+    <svg
+      viewBox={`0 0 ${PLOT.width} ${PLOT.height}`}
+      className="block w-full fill-none"
+      role="img"
+      aria-label="Gain in soil carbon stock under cover crop by depth, with 95% intervals"
+    >
+      <text x={0} y={18} className="fill-fg text-[15px] font-medium">
+        Carbon gain under cover crop, by depth
+      </text>
+      <text x={0} y={38} className="fill-fg-muted text-[12px]">
+        Mean difference from control, with 95% bootstrap interval
+      </text>
+
+      {/* Gridlines, recessive, and a dashed line at no effect. */}
+      {TICKS.map((tick) => (
+        <g key={tick}>
+          <line
+            x1={x(tick)}
+            x2={x(tick)}
+            y1={PLOT.top}
+            y2={PLOT.height - PLOT.bottom}
+            className={tick === 0 ? "stroke-fg/35" : "stroke-fg/[0.07]"}
+            strokeDasharray={tick === 0 ? "4 4" : undefined}
+          />
+          <text
+            x={x(tick)}
+            y={PLOT.height - PLOT.bottom + 20}
+            textAnchor="middle"
+            className="fill-fg-muted text-[12px] tabular-nums"
+          >
+            {tick}
+          </text>
+        </g>
+      ))}
+      <text
+        x={(x(X_MIN) + x(X_MAX)) / 2}
+        y={PLOT.height - 6}
+        textAnchor="middle"
+        className="fill-fg-muted text-[12px]"
+      >
+        Gain in carbon stock (t C/ha)
+      </text>
+
+      {GAINS.map((row, i) => (
+        <g key={row.depth}>
+          <text
+            x={PLOT.left - 16}
+            y={y(i) + 4}
+            textAnchor="end"
+            className="fill-fg text-[13px]"
+          >
+            {row.depth}
+          </text>
+          <line
+            x1={x(row.low)}
+            x2={x(row.high)}
+            y1={y(i)}
+            y2={y(i)}
+            strokeWidth={2}
+            strokeLinecap="round"
+            className="stroke-fg/70"
+          />
+          {[row.low, row.high].map((end) => (
+            <line
+              key={end}
+              x1={x(end)}
+              x2={x(end)}
+              y1={y(i) - 6}
+              y2={y(i) + 6}
+              strokeWidth={2}
+              strokeLinecap="round"
+              className="stroke-fg/70"
+            />
+          ))}
+          <circle
+            cx={x(row.gain)}
+            cy={y(i)}
+            r={6}
+            strokeWidth={2}
+            className="fill-fg stroke-surface"
+          />
+          <text
+            x={x(row.high) + 12}
+            y={y(i) + 4}
+            className="fill-fg-muted text-[12px] tabular-nums"
+          >
+            {row.gain.toFixed(1)}
+          </text>
+        </g>
+      ))}
+    </svg>
   );
 }
