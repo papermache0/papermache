@@ -519,11 +519,17 @@ export function Tabs({ current = "Paper" }: { current?: string }) {
 }
 
 /** How much of the paper's data allowance is used, as a small ring. */
-function Doughnut({ used }: { used: number }) {
+export function Doughnut({
+  used,
+  className = "size-3.5",
+}: {
+  used: number;
+  className?: string;
+}) {
   const r = 5;
   const circumference = 2 * Math.PI * r;
   return (
-    <svg viewBox="0 0 14 14" className="size-3.5 -rotate-90">
+    <svg viewBox="0 0 14 14" className={`${className} -rotate-90`}>
       <circle
         cx="7"
         cy="7"
@@ -737,7 +743,7 @@ function Scratchpad({
     { text: "Check bulk density outliers in plots 31 to 34", done: true },
     { text: "Send Leo the updated plot_metadata.xlsx", done: true },
     { text: "Add the abstract", done: abstractDone, target: true },
-    { text: "Ask Meshach if the 2024 cores used the same sieve", done: false },
+    { text: "Ask Meshach if the 2026 cores used the same sieve", done: false },
     { text: "Rerun the bootstrap with 20,000 resamples", done: false },
   ];
   return (

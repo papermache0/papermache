@@ -82,7 +82,7 @@ const YESTERDAY: Seed[] = [
   {
     from: people.meshach,
     time: "5:18 pm",
-    text: "Figure 2 still uses the 2023 cores only. I'll redraw it once the 2024 data is in.",
+    text: "Figure 2 still uses the 2025 cores only. I'll redraw it once the 2026 data is in.",
   },
   {
     from: people.mildred,
@@ -105,15 +105,15 @@ const TODAY: Seed[] = [
   {
     from: people.meshach,
     time: "12 min",
-    text: "The 2024 cores are in the database. Same protocol as 2023.",
+    text: "The 2026 cores are in the database. Same protocol as 2025.",
   },
 ];
 
 const MESSAGE =
-  "@Comb rerun /bootstrap_ci.py with the 2024 cores and tell us if the depth effect still holds.";
+  "@Comb rerun /bootstrap_ci.py with the 2026 cores and tell us if the depth effect still holds.";
 
 const REPLY =
-  "Done. The gain in the top 10 cm holds at 8.4 t C/ha (95% CI 6.1 to 10.7), but below 20 cm the interval still crosses zero. @Meshach Ojo, were the 2024 cores sieved at 2 mm, like 2023?";
+  "Done. The gain in the top 10 cm holds at 8.4 t C/ha (95% CI 6.1 to 10.7), but below 20 cm the interval still crosses zero. @Meshach Ojo, were the 2026 cores sieved at 2 mm, like 2025?";
 
 // The viewer's message, typed quickly: there's nothing to read until it's
 // sent. Each short pause lets the mention list show.
@@ -124,7 +124,7 @@ const MESSAGE_TYPING = keystrokes(
     { pause: 600 },
     { type: "mb rerun /boot" },
     { pause: 600 },
-    { type: "strap_ci.py with the 2024 cores and tell us if the depth efect" },
+    { type: "strap_ci.py with the 2026 cores and tell us if the depth efect" },
     { pause: 250 },
     { back: 4 },
     { type: "ffect still holds." },

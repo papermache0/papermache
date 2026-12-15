@@ -107,7 +107,7 @@ const avatarTones: Record<AvatarTone, string> = {
  * colour, blurred and brightened, lit from inside at the top and bottom
  * edges, with a soft shadow and no border. Each tone adds its own tint.
  */
-const glass =
+export const glass =
   "backdrop-blur-md backdrop-saturate-150 shadow-[inset_0_1px_1px_rgb(255_255_255/0.6),inset_0_-1px_2px_rgb(255_255_255/0.25),0_4px_12px_-4px_rgb(0_0_0/0.18)] text-ink-navy dark:shadow-[inset_0_1px_1px_rgb(255_255_255/0.14),inset_0_-1px_2px_rgb(255_255_255/0.06),0_4px_12px_-4px_rgb(0_0_0/0.6)] dark:text-[#FFFFFF]";
 
 /** Cursor and selection colours, one per tone. */
