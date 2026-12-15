@@ -10,7 +10,7 @@ The mark is a comb of seven paper cells. Paper wasps chew wood into pulp and bui
 - **Primary tagline:** Open research, built together.
 - **Alternate:** Every contributor, on the record.
 - **Colours:** five brand colours from the Laminate direction (`gesso`, `ink-navy`, `tissue-blue`, `tissue-teal`, `glue-gloss`) plus text-safe and status extensions.
-- **Type:** Instrument Sans for everything people read, JetBrains Mono for anything people copy. Both load from Google Fonts, so either can be swapped without touching the tokens.
+- **Type:** Instrument Sans for everything people read, Menlo for code blocks only. Instrument Sans loads from Google Fonts; Menlo is a system font, with Consolas or DejaVu Sans Mono where it isn't installed.
 - **Interface:** minimal. True white or true black pages, hairline borders, generous whitespace, and the brand colours used only as small accents.
 
 ## Logo

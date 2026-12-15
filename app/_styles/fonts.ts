@@ -1,11 +1,13 @@
-import { Instrument_Sans, JetBrains_Mono } from "next/font/google";
+import { Instrument_Sans } from "next/font/google";
 
 /*
- * Brand fonts from Google Fonts. Next downloads them at build time and
- * serves them from this site, so browsers never contact Google.
+ * The brand's sans from Google Fonts. Next downloads it at build time and
+ * serves it from this site, so browsers never contact Google.
  *
- * To change a font, swap the import and keep the variable name: the brand
- * tokens read --font-brand-sans and --font-brand-mono.
+ * To change it, swap the import and keep the variable name: the brand
+ * tokens read --font-brand-sans. The mono is Menlo, a system font, so
+ * nothing loads for it: the tokens name it directly, with fallbacks for
+ * systems that don't have it.
  */
 
 const sans = Instrument_Sans({
@@ -15,12 +17,5 @@ const sans = Instrument_Sans({
   display: "swap",
 });
 
-const mono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "600"],
-  variable: "--font-brand-mono",
-  display: "swap",
-});
-
 /** Class names that define the font variables. Put them on <html>. */
-export const fontVariables = `${sans.variable} ${mono.variable}`;
+export const fontVariables = sans.variable;

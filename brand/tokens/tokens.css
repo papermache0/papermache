@@ -1,8 +1,9 @@
 /*
  * papermache tokens. Keep in step with tokens.json: change both together.
- * Font families point at --font-brand-sans and --font-brand-mono, which
- * the app sets when it loads fonts (next/font/google). The quoted names
- * are fallbacks for anything outside the app.
+ * The sans points at --font-brand-sans, which the app sets when it loads
+ * the font (next/font/google); the quoted name is the fallback outside the
+ * app. The mono is Menlo, a system font, with fallbacks for systems that
+ * don't have it; --font-brand-mono can still override it.
  */
 :root{
   --gesso: #F6F5F0;
@@ -45,7 +46,7 @@
   --focus-ring: 0 0 0 4px rgba(47,106,154,0.35);
   --blur-lg: 32px;
   --font-sans: var(--font-brand-sans, "Instrument Sans"), system-ui, sans-serif;
-  --font-mono: var(--font-brand-mono, "JetBrains Mono"), ui-monospace, monospace;
+  --font-mono: var(--font-brand-mono, Menlo), Menlo, ui-monospace, Consolas, "DejaVu Sans Mono", monospace;
   --duration: 180ms;
   --ease: cubic-bezier(.2,.8,.2,1);
 }

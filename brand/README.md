@@ -25,4 +25,4 @@ Fonts aren't stored here. They load from Google Fonts: see `app/_styles/fonts.ts
 
 ## Licensing
 
-Instrument Sans and JetBrains Mono are under the SIL Open Font License 1.1. The papermache name, mark, and wordmark are brand assets. Decide how they're licensed separately from the code before the repository goes public, because a code license such as AGPL doesn't cover trademarks.
+Instrument Sans is under the SIL Open Font License 1.1. Menlo is an Apple system font and isn't shipped with the site. The papermache name, mark, and wordmark are brand assets. Decide how they're licensed separately from the code before the repository goes public, because a code license such as AGPL doesn't cover trademarks.
