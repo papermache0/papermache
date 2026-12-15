@@ -115,7 +115,7 @@ export const WEN_TYPING = keystrokes(
 );
 
 // The viewer, adding an idea to the scratchpad.
-const IDEA_TYPING = keystrokes(
+export const IDEA_TYPING = keystrokes(
   [
     { pause: 300 },
     { type: "Reuse the abstarct" },
@@ -728,7 +728,7 @@ function Chart() {
 }
 
 /** The person's private notes for this paper, beside the draft. */
-function Scratchpad({
+export function Scratchpad({
   abstractDone,
   todoRef,
   idea,

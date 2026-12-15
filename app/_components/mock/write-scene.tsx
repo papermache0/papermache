@@ -286,7 +286,7 @@ export function WriteScene() {
 }
 
 /** The paper's discussion: one thread, newest at the bottom. */
-function Discussion({ phase, draft }: { phase: Phase; draft: string }) {
+export function Discussion({ phase, draft }: { phase: Phase; draft: string }) {
   const sent = phase === "sent" || phase === "working" || phase === "replied";
   return (
     <motion.div
