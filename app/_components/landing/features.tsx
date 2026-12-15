@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import { CodeBlock } from "../mock/code-block";
 import { SCRIPT_CODE } from "../mock/data-room";
 import { DataScene } from "../mock/data-scene";
-import { ComputeScene, PublishScene } from "../mock/scenes";
+import { HistoryScene } from "../mock/history-scene";
+import { PublishScene } from "../mock/scenes";
 import { WriteScene } from "../mock/write-scene";
 import { Section } from "./section";
 
@@ -24,9 +25,9 @@ const rows: [Feature, Feature][] = [
   ],
   [
     {
-      title: "Run analysis on compute credit",
-      body: "Choose the hardware and pay by the minute from your compute credit. Lab plans include credit every month.",
-      scene: <ComputeScene />,
+      title: "See who did what, and when",
+      body: "History keeps a full log of every change to the paper and its data, and shows how much each contributor has done.",
+      scene: <HistoryScene />,
     },
     {
       title: "Publish and keep the history",
