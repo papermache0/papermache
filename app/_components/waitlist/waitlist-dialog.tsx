@@ -39,9 +39,9 @@ export function WaitlistDialog() {
         <div className="absolute top-0 left-0 h-[80%] w-[60%] rounded-full bg-tissue-blue opacity-60 blur-[70px] dark:opacity-30" />
         <div className="absolute right-0 bottom-0 h-[80%] w-[58%] rounded-full bg-tissue-teal opacity-55 blur-[70px] dark:opacity-25" />
       </div>
-      <div className="rounded-[22px] border border-[rgb(255_255_255/0.7)] bg-[rgb(255_255_255/0.35)] p-1.5 shadow-[inset_0_1px_0_rgb(255_255_255/0.6),0_32px_80px_-24px_rgb(0_0_0/0.35)] backdrop-blur-2xl backdrop-saturate-150 dark:border-[rgb(255_255_255/0.12)] dark:bg-[rgb(255_255_255/0.05)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_32px_80px_-24px_rgb(0_0_0/0.9)]">
+      <div className="rounded-[20px] border border-[rgb(255_255_255/0.7)] bg-[rgb(255_255_255/0.35)] p-[3px] shadow-[inset_0_1px_0_rgb(255_255_255/0.6),0_32px_80px_-24px_rgb(0_0_0/0.35)] backdrop-blur-2xl backdrop-saturate-150 dark:border-[rgb(255_255_255/0.12)] dark:bg-[rgb(255_255_255/0.05)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_32px_80px_-24px_rgb(0_0_0/0.9)]">
         {/* Scrolls inside the rim when the screen is too short for it. */}
-        <div className="max-h-[calc(100dvh-48px)] overflow-y-auto rounded-[16px] bg-surface p-6">
+        <div className="max-h-[calc(100dvh-40px)] overflow-y-auto rounded-[16px] bg-surface p-6">
           <WaitlistForm onClose={() => ref.current?.close()} />
         </div>
       </div>
