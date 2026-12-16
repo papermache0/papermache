@@ -9,7 +9,7 @@ export function SiteHeader() {
         <a href="#top" className="-mx-2 flex min-h-11 items-center rounded-[10px] px-2">
           <Image
             src="/papermache-wordmark.svg"
-            alt="papermache"
+            alt="Papermache"
             width={134}
             height={26}
             loading="eager"

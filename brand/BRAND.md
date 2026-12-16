@@ -1,12 +1,12 @@
-# papermache
+# Papermache
 
-papermache is an open-source research bench where individuals and teams write papers together, keep their data beside the paper, and publish with every contribution on the record. This design system is its brand book: the logo, colour, type, voice, and the core interface components.
+Papermache is an open-source research bench where individuals and teams write papers together, keep their data beside the paper, and publish with every contribution on the record. This design system is its brand book: the logo, colour, type, voice, and the core interface components.
 
-The mark is a comb of seven paper cells. Paper wasps chew wood into pulp and build their nests from it together, so they were making papier-mâché long before people were. papermache does the same with research.
+The mark is a comb of seven paper cells. Paper wasps chew wood into pulp and build their nests from it together, so they were making papier-mâché long before people were. Papermache does the same with research.
 
 ## Brand at a glance
 
-- **Name:** always lowercase, papermache, even at the start of a sentence. Use Papermache only where a platform forces a capital.
+- **Name:** Papermache, with a capital P, in all text. Only the wordmark is lowercase.
 - **Primary tagline:** Open research, built together.
 - **Alternate:** Every contributor, on the record.
 - **Colours:** five brand colours from the Laminate direction (`gesso`, `ink-navy`, `tissue-blue`, `tissue-teal`, `glue-gloss`) plus text-safe and status extensions.
@@ -74,7 +74,7 @@ Rules:
 
 ## Voice and language
 
-papermache sounds like a careful co-author: precise, generous with credit, and calm. It talks to researchers as experts in their field and explains only the tool.
+Papermache sounds like a careful co-author: precise, generous with credit, and calm. It talks to researchers as experts in their field and explains only the tool.
 
 | Principle | Write | Not |
 | --- | --- | --- |
@@ -95,7 +95,7 @@ papermache sounds like a careful co-author: precise, generous with credit, and c
 
 ## Minimal by default
 
-papermache should feel quiet enough to think in. Every screen starts empty and earns each element it adds.
+Papermache should feel quiet enough to think in. Every screen starts empty and earns each element it adds.
 
 - **Whitespace is the main material.** Use more than feels necessary: `space-8` (64 px) page padding, `space-9` (96 px) between sections, `space-10` (128 px) above a page title. When a layout feels crowded, remove something before you shrink anything.
 - **Separate with space first, hairlines second, surfaces last.** Most content sits directly on the page. Use a 1 px `line` divider when space alone isn't enough, and a White card only for things people act on.

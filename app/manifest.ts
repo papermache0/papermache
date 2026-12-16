@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "papermache",
-    short_name: "papermache",
+    name: "Papermache",
+    short_name: "Papermache",
     description:
       "An open-source research bench. Write papers together, keep data beside the draft, and publish with every contributor on the record.",
     start_url: "/",

@@ -17,7 +17,7 @@ export function Closing() {
           Get early access
         </h2>
         <p className="body-large mt-6 max-w-[40ch] text-fg-muted">
-          Join the waitlist, and we&apos;ll email you when papermache opens.
+          Join the waitlist, and we&apos;ll email you when Papermache opens.
         </p>
         <OpenWaitlistButton size="lg" className="mt-10" />
       </div>

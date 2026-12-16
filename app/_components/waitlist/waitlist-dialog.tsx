@@ -41,7 +41,7 @@ export function WaitlistDialog() {
           Get early access
         </h2>
         <p id="waitlist-description" className="mt-3 text-[15px] leading-[1.55] text-fg-muted">
-          Join the waitlist, and we&apos;ll email you when papermache opens.
+          Join the waitlist, and we&apos;ll email you when Papermache opens.
         </p>
         <div className="mt-8">
           <WaitlistForm />

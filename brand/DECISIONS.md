@@ -2,7 +2,7 @@
 
 Decided 2026-11-28, updated 2026-11-29 and 2026-12-13.
 
-- **Name:** always lowercase, `papermache`.
+- **Name:** always lowercase, `papermache`. *Superseded: see The name has a capital below.*
 - **Mark:** the Comb. Seven pointy-top hexagon cells with transparent gaps: a navy centre cell, Tissue Blue, Tissue Teal, and Glue Gloss cells around it, and one capped cell bottom left. Paper wasps chew wood into pulp and build their nests together, so they made papier-mâché first. Below 24 px, use the single capped navy cell.
 - **Colours (Laminate):** Gesso `#F6F5F0`, Ink Navy `#14213D`, Tissue Blue `#8FB3D9`, Tissue Teal `#7FC4B8`, Glue Gloss `#E9E4D0`. Text-safe extensions: Blue Deep `#2F6A9A`, Teal Deep `#2B6C61`. Status only: Error `#A8322A`, Warning `#7A5300`.
 - **Type:** Instrument Sans for all text (headings Medium; the wordmark Semibold at -3.5% tracking). JetBrains Mono for DOIs, versions, and data. *Mono superseded: see Mono is Menlo below.*
@@ -34,3 +34,4 @@ Decided 2026-11-28, updated 2026-11-29 and 2026-12-13.
 - **Collaborator colours as text:** in a discussion, each sender's name and each mention of them is set in their collaborator colour, bold. The tissue colours are too pale for text on white, so light mode deepens them by mixing in black (about 30%); dark mode uses them as they are. This is the one place tissue colours are used for text.
 - **Collaborator name flags:** a large, fully rounded pill of frosted glass, like the window frame, tinted with the collaborator's tissue colour. The viewer's pointer label ("You") and co-authors' caret flags share this style. A caret's flag hangs below it, so it never covers the line above.
 - **Presence dots:** `online` (#3DBE7A) and `away` (#E8B84A), a small dot on an author's avatar for in the draft now or on it but idle. Used only for these dots.
+- **The name has a capital:** Papermache in all text, including at the start of a sentence, in titles and in alt text. Lowercase is for the wordmark only.

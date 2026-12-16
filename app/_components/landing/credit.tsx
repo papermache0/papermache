@@ -11,7 +11,7 @@ export function Credit() {
           </h2>
           <div className="mt-8 flex max-w-[44ch] flex-col gap-5 text-[17px] leading-[1.6] text-fg-muted">
             <p>
-              papermache records every contribution as it happens, so credit
+              Papermache records every contribution as it happens, so credit
               doesn&apos;t depend on who remembers what at submission time.
               Every published paper keeps its history.
             </p>

@@ -68,7 +68,7 @@ export function WaitlistForm() {
     return (
       <InlineMessage tone="success">
         You&apos;re on the list. We&apos;ll email you at {state.email} when
-        papermache opens.
+        Papermache opens.
       </InlineMessage>
     );
   }
@@ -77,7 +77,7 @@ export function WaitlistForm() {
     return (
       <InlineMessage tone="success">
         {state.email} is already on the list. We&apos;ll email you when
-        papermache opens.
+        Papermache opens.
       </InlineMessage>
     );
   }
@@ -174,7 +174,7 @@ export function WaitlistForm() {
       </Button>
 
       <p id={noteId} className="text-center text-[13px] text-fg-muted">
-        We only use your email to tell you when papermache opens.
+        We only use your email to tell you when Papermache opens.
       </p>
     </form>
   );

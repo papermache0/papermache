@@ -31,14 +31,14 @@ const rows: [Feature, Feature][] = [
     },
     {
       title: "Publish and keep the history",
-      body: "When you publish, papermache hosts the paper and keeps its history. Send it wherever you choose, or pull it into your own site as Markdown through the API.",
+      body: "When you publish, Papermache hosts the paper and keeps its history. Send it wherever you choose, or pull it into your own site as Markdown through the API.",
       scene: <PublishScene />,
     },
   ],
 ];
 
 /**
- * A bento grid of glass cards. In each, a close-up of papermache fades
+ * A bento grid of glass cards. In each, a close-up of Papermache fades
  * out into the glass frame, and the text sits on the glass below it.
  * On hover a card widens and its neighbour narrows; the close-up keeps its
  * scale, so widening shows more of the window.

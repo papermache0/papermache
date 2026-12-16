@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { fontVariables } from "./_styles/fonts";
 import "./_styles/globals.css";
 
-const title = "papermache: open research, built together";
+const title = "Papermache: open research, built together";
 const description =
   "An open-source research bench. Write papers together, keep data beside the draft, and publish with every contributor on the record.";
 
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     title,
     description,
     url: "/",
-    siteName: "papermache",
+    siteName: "Papermache",
     locale: "en_GB",
     type: "website",
   },
