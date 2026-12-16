@@ -1,5 +1,4 @@
 import { Closing } from "./_components/landing/closing";
-import { Credit } from "./_components/landing/credit";
 import { Features } from "./_components/landing/features";
 import { Hero } from "./_components/landing/hero";
 import { OpenSource } from "./_components/landing/open-source";
@@ -17,7 +16,6 @@ export default function Home() {
         <Hero />
         <Problem />
         <Features />
-        <Credit />
         <OpenSource />
         <Plans />
         <Closing />

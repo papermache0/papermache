@@ -232,17 +232,6 @@ export function OrgLogo({ size = 24 }: { size?: number }) {
   );
 }
 
-/** Three window controls, drawn neutral so they read in both themes. */
-export function WindowControls() {
-  return (
-    <span className="flex gap-2">
-      <span className="size-3 rounded-full bg-line-strong" />
-      <span className="size-3 rounded-full bg-line-strong" />
-      <span className="size-3 rounded-full bg-line-strong" />
-    </span>
-  );
-}
-
 /** Small outline glyphs, drawn on a 16 px grid. */
 const glyphs = {
   doc: "M4 1.5h5l3 3v10H4z M9 1.5v3h3 M6 8h4 M6 10.5h4",
