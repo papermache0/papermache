@@ -14,7 +14,7 @@ import {
 import { IconRail } from "../_components/mock/icon-rail";
 import { Discussion } from "../_components/mock/write-scene";
 
-// TEMPORARY: the Paper and Discussions tabs as stills, each on the last
+// The Paper and Discussions tabs as stills, each on the last
 // frame of its scene.
 
 /** The draft, written up, with the scratchpad open beside it. */

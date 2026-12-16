@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { CodeBlock } from "../_components/mock/code-block";
 import { DataRoom, SCRIPT_CODE } from "../_components/mock/data-room";
 import { HistoryPreview } from "./history-preview";
+import { PublishingPreview } from "./publishing-preview";
+import { API_CODE } from "../_components/mock/publishing-code";
 import { DiscussionPreview, PaperPreview } from "./paper-previews";
 
 // Every designed tab of the app on one page, in tab order, for design review
@@ -28,6 +30,14 @@ export default function Preview() {
     },
     { id: "discussions", screen: <DiscussionPreview /> },
     { id: "history", screen: <HistoryPreview /> },
+    {
+      id: "publishing",
+      screen: (
+        <PublishingPreview
+          code={<CodeBlock code={API_CODE} lang="javascript" />}
+        />
+      ),
+    },
   ];
   return (
     <main className="mx-auto flex max-w-[1440px] flex-col gap-12 px-6 py-12">

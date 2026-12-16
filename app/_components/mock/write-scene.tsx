@@ -16,6 +16,7 @@ import {
   WEN_TYPING,
 } from "./app-window";
 import { CombAvatar } from "./comb-avatar";
+import { AgentPill } from "./agent-pill";
 import { IconRail } from "./icon-rail";
 import { MotionPreference } from "./motion-preference";
 import { Avatar, Glyph, MockCanvas, people, type Person } from "./primitives";
@@ -430,11 +431,7 @@ function SenderLine({
       <span className={`font-semibold ${nameTones[comb ? "comb" : from.tone]}`}>
         {comb ? "Comb" : fullName(from)}
       </span>
-      {comb && (
-        <span className="rounded-full bg-fg/8 px-2 py-0.5 fs-11 leading-none text-fg-muted">
-          Agent
-        </span>
-      )}
+      {comb && <AgentPill />}
       <span className="fs-12 text-fg-subtle italic">{detail}</span>
     </p>
   );
