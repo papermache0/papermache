@@ -42,13 +42,14 @@ The site runs without any keys. Only joining the waitlist needs one.
 
 ## Set up the waitlist
 
-Each person who joins is saved as a contact in [Resend](https://resend.com).
+Each person who joins is saved as a contact in [Resend](https://resend.com), and gets one email to say they're on the list. Joining again with the same address doesn't send another.
 
-1. In Resend, create an API key that has access to contacts.
+1. In Resend, create an API key with **Full access**. A key with sending access can't save contacts.
 2. Create two contact properties of type string: `role` and `current_tool`. Without them, sign-ups are still saved, but with only the email address.
-3. Set `RESEND_API_KEY` in `.env.local`, and in your hosting provider's settings for the live site.
+3. Verify the domain that the email comes from, and turn on receiving for it, because the email invites people to reply. The address is set in `lib/waitlist-email.ts`.
+4. Set `RESEND_API_KEY` in `.env.local`, and in your hosting provider's settings for the live site. Redeploy the live site after you change it.
 
-If the key is missing, the form tells people that it couldn't add them, and the server logs `waitlist: RESEND_API_KEY is not set`.
+If the key is missing, the form tells people that it couldn't add them, and the server logs `waitlist: RESEND_API_KEY is not set`. If only the email fails, the person still joins, and the server logs the reason.
 
 Never commit a real key. `.env.example` is the only environment file in the repo.
 
@@ -69,7 +70,7 @@ Never commit a real key. `.env.example` is the only environment file in the repo
 | `app/_components/landing`  | The page's sections                                                 |
 | `app/_components/mock`     | The product illustrations and their animations                      |
 | `app/_components/waitlist` | The waitlist button, dialog, and form                               |
-| `app/_actions`, `lib`      | Waitlist validation and saving to Resend                            |
+| `app/_actions`, `lib`      | Waitlist validation, saving to Resend, and the email                |
 | `app/_styles`              | Fonts and design tokens                                             |
 | `app/preview`              | Full-size product screens at `/preview`, hidden from search engines |
 | `brand`                    | The brand guide, design decisions, and logos                        |
