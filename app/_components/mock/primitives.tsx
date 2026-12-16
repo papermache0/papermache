@@ -197,29 +197,6 @@ export function Avatar({
   );
 }
 
-export function AvatarStack({
-  list,
-  size = 24,
-}: {
-  list: Person[];
-  size?: number;
-}) {
-  return (
-    <span className="flex items-center">
-      {list.map((person, index) => (
-        <span
-          key={person.initials}
-          className={`flex rounded-full ring-2 ring-surface ${
-            index > 0 ? "-ml-1.5" : ""
-          }`}
-        >
-          <Avatar person={person} size={size} />
-        </span>
-      ))}
-    </span>
-  );
-}
-
 /**
  * A collaborator's caret with a name flag below it, so it never covers the
  * line being read above. The flag matches the viewer's "You" pointer label:
@@ -266,26 +243,6 @@ export function WindowControls() {
   );
 }
 
-export function Pill({
-  children,
-  className = "",
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 fs-12 leading-none text-fg-muted ${className}`}
-    >
-      {children}
-    </span>
-  );
-}
-
-export function Dot({ className }: { className: string }) {
-  return <span className={`size-1.5 flex-none rounded-full ${className}`} />;
-}
-
 /** Small outline glyphs, drawn on a 16 px grid. */
 const glyphs = {
   doc: "M4 1.5h5l3 3v10H4z M9 1.5v3h3 M6 8h4 M6 10.5h4",
@@ -294,8 +251,6 @@ const glyphs = {
   chip: "M4 4h8v8H4z M6.5 6.5h3v3h-3z M6 1.5V4 M10 1.5V4 M6 12v2.5 M10 12v2.5 M1.5 6H4 M1.5 10H4 M12 6h2.5 M12 10h2.5",
   globe:
     "M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13z M1.5 8h13 M8 1.5c1.8 1.8 2.6 4 2.6 6.5S9.8 12.7 8 14.5C6.2 12.7 5.4 10.5 5.4 8S6.2 3.3 8 1.5z",
-  folder: "M1.5 4V13h13V5.5H7.5L6 4z",
-  file: "M4 1.5h5l3 3v10H4z M9 1.5v3h3",
   play: "M5 3.5v9l7-4.5z",
   clock: "M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13z M8 4.5V8l2.5 1.5",
   search: "M7 2.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z M10.5 10.5l3.5 3.5",

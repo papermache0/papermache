@@ -75,11 +75,6 @@ export function Features() {
 const glass =
   "rounded-[22px] border border-[rgb(255_255_255/0.7)] bg-[rgb(255_255_255/0.35)] p-1.5 shadow-[inset_0_1px_0_rgb(255_255_255/0.6),0_30px_80px_-40px_rgb(0_0_0/0.2)] backdrop-blur-2xl backdrop-saturate-150 dark:border-[rgb(255_255_255/0.12)] dark:bg-[rgb(255_255_255/0.05)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_30px_80px_-40px_rgb(0_0_0/0.9)]";
 
-// Makes a close-up's window fill its stage, drawn taller than 16:10, with
-// the stage's own grey backdrop cleared.
-const fill =
-  "[&_.stage]:bg-transparent [&_.stage-canvas>div]:aspect-[960/500]! [&_.stage-window]:top-0 [&_.stage-window]:left-0 [&_.stage-window]:size-full [&_.stage-window]:rounded-none [&_.stage-window]:border-0 [&_.stage-window]:shadow-none";
-
 function Card({ feature, wide }: { feature: Feature; wide: boolean }) {
   return (
     <li
@@ -104,7 +99,7 @@ function Card({ feature, wide }: { feature: Feature; wide: boolean }) {
           text wraps onto fewer lines, the close-up shows more. */}
       <div
         aria-hidden="true"
-        className={`min-h-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_bottom,black_60%,transparent)] ${fill} rounded-[16px] bg-surface`}
+        className="min-h-0 flex-1 overflow-hidden rounded-[16px] bg-surface [mask-image:linear-gradient(to_bottom,black_60%,transparent)]"
       >
         <div className="md:w-[67cqw]">{feature.scene}</div>
       </div>
