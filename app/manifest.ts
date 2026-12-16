@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Papermache",
     short_name: "Papermache",
     description:
-      "An open-source research bench. Write papers together, keep data beside the draft, and publish with every contributor on the record.",
+      "Real-time collaboration for human and agentic co-authors, a built-in database right beside your draft, and on-demand infrastructure to run your heaviest analysis.",
     start_url: "/",
     display: "browser",
     background_color: "#F6F5F0",
