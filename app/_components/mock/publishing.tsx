@@ -1,7 +1,7 @@
 "use client";
 
-import { Reorder, useDragControls } from "motion/react";
-import type { ReactNode, Ref } from "react";
+import { motion, Reorder, useDragControls } from "motion/react";
+import type { PointerEvent, ReactNode, Ref } from "react";
 import { AgentPill } from "./agent-pill";
 import { AppWorld, Frame } from "./app-world";
 import { ContributorAvatar } from "./contributor-avatar";
@@ -52,6 +52,20 @@ export const PUBLISHING: PublishingState = {
   contents: ["Paper", "References"],
 };
 
+/** Takes people off the byline: they follow the authors, in the same order. */
+export function acknowledge(
+  order: ContributorId[],
+  thanked: ContributorId[],
+): Pick<PublishingState, "order" | "thanked"> {
+  return {
+    order: [
+      ...order.filter((id) => !thanked.includes(id)),
+      ...order.filter((id) => thanked.includes(id)),
+    ],
+    thanked,
+  };
+}
+
 type Change = (patch: Partial<PublishingState>) => void;
 type ViewProps = {
   state: PublishingState;
@@ -95,14 +109,16 @@ export function PublishingWorld({
     >
       <div className="flex min-h-0 flex-1 gap-14 px-14 pt-6">
         <SettingsNav current="Publishing" />
-        <div className="flex min-w-0 flex-1 justify-center gap-40">
-          <div className="flex w-[calc(var(--u)*400)] flex-none flex-col gap-13">
-            <Byline state={state} onChange={onChange} />
-            <References state={state} onChange={onChange} />
-            <PublishStatus state={state} onChange={onChange} />
-          </div>
-          <div className="w-[calc(var(--u)*370)] flex-none">
-            <Copies {...view} />
+        <div className="flex min-w-0 flex-1 justify-center">
+          <div data-focus="columns" className="flex gap-40">
+            <div className="flex w-[calc(var(--u)*400)] flex-none flex-col gap-13">
+              <Byline state={state} onChange={onChange} />
+              <References state={state} onChange={onChange} />
+              <PublishStatus state={state} onChange={onChange} />
+            </div>
+            <div className="w-[calc(var(--u)*370)] flex-none">
+              <Copies {...view} />
+            </div>
           </div>
         </div>
       </div>
@@ -122,53 +138,70 @@ function Title({ children }: { children: string }) {
  */
 function Byline({ state, onChange }: PartProps) {
   const { order, thanked } = state;
-  // Authors first, each group keeping its own order.
-  const arrange = (ids: ContributorId[], rest: ContributorId[]) => ({
-    order: [
-      ...ids.filter((id) => !rest.includes(id)),
-      ...ids.filter((id) => rest.includes(id)),
-    ],
-    thanked: rest,
-  });
+  const isAuthor = (id: ContributorId) => !thanked.includes(id);
   return (
     <section data-focus="byline">
       <Title>Byline</Title>
       <p className="fs-14 leading-[1.6] text-fg-muted">
         Unselected contributors are acknowledged in the Appendix
       </p>
-      <Reorder.Group
-        axis="y"
-        values={order}
-        onReorder={(next) => onChange?.(arrange(next, thanked))}
-        className="mt-4 flex flex-col"
-      >
-        {order.map((id) => {
-          const author = !thanked.includes(id);
-          return (
-            <Contributor
+      {onChange ? (
+        <Reorder.Group
+          axis="y"
+          values={order}
+          onReorder={(next) => onChange(acknowledge(next, thanked))}
+          className="mt-4 flex flex-col"
+        >
+          {order.map((id) => (
+            <DraggableContributor
               key={id}
               id={id}
-              author={author}
+              author={isAuthor(id)}
               onPress={() =>
-                onChange?.(
-                  arrange(
+                onChange(
+                  acknowledge(
                     order,
-                    author
+                    isAuthor(id)
                       ? [...thanked, id]
                       : thanked.filter((other) => other !== id),
                   ),
                 )
               }
             />
-          );
-        })}
-      </Reorder.Group>
+          ))}
+        </Reorder.Group>
+      ) : (
+        // In a scene, each row slides to its place in the list. The draggable
+        // ones are measured on screen, where the scene's camera is moving
+        // too, and would be sent flying. It's `top` and not a transform so
+        // the scene's pointer, which reads layout, can find the row.
+        <ul
+          className="relative mt-4"
+          style={{ height: `calc(var(--u) * ${order.length * 40})` }}
+        >
+          {CONTRIBUTORS.map(({ id }) => (
+            <motion.li
+              key={id}
+              initial={false}
+              animate={{
+                top: `${(order.indexOf(id) / order.length) * 100}%`,
+              }}
+              transition={{ type: "spring", duration: 0.5, bounce: 0.1 }}
+              className={`absolute inset-x-0 ${ROW}`}
+            >
+              <Contributor id={id} author={isAuthor(id)} />
+            </motion.li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
 
-/** A contributor, dragged by the grip so the rest of the row can be pressed. */
-function Contributor({
+const ROW = "flex h-10 items-center gap-2.5 fs-14";
+
+/** A row dragged by its grip, so the rest of it can be pressed. */
+function DraggableContributor({
   id,
   author,
   onPress,
@@ -184,11 +217,34 @@ function Contributor({
       dragListener={false}
       dragControls={drag}
       data-author={id}
-      className="relative flex h-10 items-center gap-2.5 fs-14"
+      className={`relative ${ROW}`}
     >
+      <Contributor
+        id={id}
+        author={author}
+        onPress={onPress}
+        onGrip={(e) => drag.start(e)}
+      />
+    </Reorder.Item>
+  );
+}
+
+function Contributor({
+  id,
+  author,
+  onPress,
+  onGrip,
+}: {
+  id: ContributorId;
+  author: boolean;
+  onPress?: () => void;
+  onGrip?: (e: PointerEvent) => void;
+}) {
+  return (
+    <>
       {/* Only authors are in an order. */}
       <span
-        onPointerDown={(e) => drag.start(e)}
+        onPointerDown={onGrip}
         className={`cursor-grab touch-none text-fg-subtle active:cursor-grabbing ${
           author ? "" : "invisible"
         }`}
@@ -208,7 +264,7 @@ function Contributor({
         </span>
       </span>
       {id === LEAD && <LeadMark />}
-    </Reorder.Item>
+    </>
   );
 }
 
@@ -276,7 +332,7 @@ function PublishStatus({ state, onChange }: PartProps) {
               className="flex h-9 items-center gap-3 fs-14 whitespace-nowrap"
             >
               <span
-                className={`flex size-4.5 flex-none items-center justify-center rounded-full border-2 ${
+                className={`flex size-4.5 flex-none items-center justify-center rounded-full border-[length:calc(var(--u)*2)] ${
                   chosen ? "border-fg" : "border-fg/25"
                 }`}
               >

@@ -112,7 +112,7 @@ export function ExportDialog({
 export function Tick({ on }: { on: boolean }) {
   return (
     <span
-      className={`flex size-4.5 flex-none items-center justify-center rad-5 border-[1.5px] ${
+      className={`flex size-4.5 flex-none items-center justify-center rad-5 border-[length:calc(var(--u)*1.5)] ${
         on ? "border-fg bg-fg text-page" : "border-fg/25"
       }`}
     >

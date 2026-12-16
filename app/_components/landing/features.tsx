@@ -3,7 +3,8 @@ import { CodeBlock } from "../mock/code-block";
 import { SCRIPT_CODE } from "../mock/data-room";
 import { DataScene } from "../mock/data-scene";
 import { HistoryScene } from "../mock/history-scene";
-import { PublishScene } from "../mock/scenes";
+import { API_CODE } from "../mock/publishing-code";
+import { PublishingScene } from "../mock/publishing-scene";
 import { WriteScene } from "../mock/write-scene";
 import { Section } from "./section";
 
@@ -30,9 +31,13 @@ const rows: [Feature, Feature][] = [
       scene: <HistoryScene />,
     },
     {
-      title: "Publish and keep the history",
-      body: "When you publish, Papermache hosts the paper and keeps its history. Send it wherever you choose, or pull it into your own site as Markdown through the API.",
-      scene: <PublishScene />,
+      title: "Publish and archive on your terms",
+      body: "Choose who's on the byline and who can read the paper. Send it to arXiv and Zenodo, or pull it into your own website through the API.",
+      scene: (
+        <PublishingScene
+          code={<CodeBlock code={API_CODE} lang="javascript" />}
+        />
+      ),
     },
   ],
 ];
