@@ -3,7 +3,7 @@ import { container } from "./section";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-line">
+    <footer>
       <div className={`${container} flex flex-col gap-4 py-10 sm:flex-row sm:items-center sm:justify-between`}>
         <Image
           src="/papermache-wordmark.svg"
