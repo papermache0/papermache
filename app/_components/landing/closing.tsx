@@ -4,7 +4,7 @@ import { Section } from "./section";
 
 export function Closing() {
   return (
-    <Section id="join" labelledBy="join-heading" className="border-t border-line">
+    <Section id="join" labelledBy="join-heading">
       <div className="flex flex-col items-center py-8 text-center md:py-16">
         <Image
           src="/papermache-mark.svg"

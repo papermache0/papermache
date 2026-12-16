@@ -25,7 +25,7 @@ const plans: Plan[] = [
 
 export function Plans() {
   return (
-    <Section labelledBy="plans-heading" className="border-t border-line">
+    <Section labelledBy="plans-heading">
       <h2 id="plans-heading" className="heading-2">
         Plans
       </h2>
