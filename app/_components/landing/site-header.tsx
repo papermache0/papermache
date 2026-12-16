@@ -5,8 +5,13 @@ import { container } from "./section";
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-page/80 backdrop-blur-xl backdrop-saturate-150">
-      <div className={`${container} flex h-14 items-center justify-between gap-4`}>
-        <a href="#top" className="-mx-2 flex min-h-11 items-center rounded-[10px] px-2">
+      <div
+        className={`${container} flex h-14 items-center justify-between gap-4`}
+      >
+        <a
+          href="#top"
+          className="-mx-2 flex min-h-11 items-center rounded-[10px] px-2"
+        >
           <Image
             src="/papermache-wordmark.svg"
             alt="Papermache"
@@ -16,7 +21,7 @@ export function SiteHeader() {
             unoptimized
           />
         </a>
-        <OpenWaitlistButton size="sm" />
+        <OpenWaitlistButton />
       </div>
     </header>
   );

@@ -186,8 +186,13 @@
       display 220ms allow-discrete;
   }
   .waitlist-dialog[open]::backdrop {
-    background: rgb(0 0 0 / 0.4);
+    background: rgb(0 0 0 / 0.28);
     backdrop-filter: blur(6px);
+  }
+  @media (prefers-color-scheme: dark) {
+    .waitlist-dialog[open]::backdrop {
+      background: rgb(0 0 0 / 0.6);
+    }
   }
   @starting-style {
     .waitlist-dialog[open]::backdrop {

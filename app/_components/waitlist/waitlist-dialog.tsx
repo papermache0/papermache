@@ -2,12 +2,19 @@
 
 import { useRef } from "react";
 import { WAITLIST_DIALOG_ID } from "./open-waitlist-button";
-import { WaitlistForm } from "./waitlist-form";
+import {
+  WAITLIST_DESCRIPTION_ID,
+  WAITLIST_HEADING_ID,
+  WaitlistForm,
+} from "./waitlist-form";
 
 /**
  * The waitlist form, in a modal dialog. The native <dialog> traps focus,
  * closes on Escape, and returns focus to the button that opened it. A
  * click on the backdrop closes it too.
+ *
+ * It looks like one of the product's own dialogs, held in the glass rim
+ * the page gives its mockups, with their glow behind it.
  */
 export function WaitlistDialog() {
   const ref = useRef<HTMLDialogElement>(null);
@@ -16,35 +23,26 @@ export function WaitlistDialog() {
     <dialog
       ref={ref}
       id={WAITLIST_DIALOG_ID}
-      aria-labelledby="waitlist-heading"
-      aria-describedby="waitlist-description"
+      aria-labelledby={WAITLIST_HEADING_ID}
+      aria-describedby={WAITLIST_DESCRIPTION_ID}
       onClick={(event) => {
-        // The dialog box fills its own padding, so only a click on the
-        // backdrop has the dialog itself as its target.
+        // The rim fills the dialog, so only a click on the backdrop has
+        // the dialog itself as its target.
         if (event.target === ref.current) ref.current.close();
       }}
-      className="waitlist-dialog m-auto w-[calc(100%-32px)] max-w-[480px] rounded-[20px] border border-line bg-surface p-0 text-fg shadow-window"
+      className="waitlist-dialog isolate m-auto w-[calc(100%-32px)] max-w-[432px] overflow-visible bg-transparent p-0 text-fg"
     >
-      <div className="relative px-6 pt-10 pb-8 sm:px-10 sm:pt-12 sm:pb-10">
-        <button
-          type="button"
-          aria-label="Close"
-          onClick={() => ref.current?.close()}
-          className="absolute top-3 right-3 flex size-11 items-center justify-center rounded-full text-fg-muted transition-colors hover:bg-subtle hover:text-fg"
-        >
-          <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4" fill="none">
-            <path d="M3.5 3.5l9 9m0-9l-9 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-          </svg>
-        </button>
-
-        <h2 id="waitlist-heading" className="text-[28px] leading-[1.1] font-medium tracking-[-0.025em]">
-          Get early access
-        </h2>
-        <p id="waitlist-description" className="mt-3 text-[15px] leading-[1.55] text-fg-muted">
-          Join the waitlist, and we&apos;ll email you when Papermache opens.
-        </p>
-        <div className="mt-8">
-          <WaitlistForm />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-x-[14%] -inset-y-[10%] -z-10"
+      >
+        <div className="absolute top-0 left-0 h-[80%] w-[60%] rounded-full bg-tissue-blue opacity-60 blur-[70px] dark:opacity-30" />
+        <div className="absolute right-0 bottom-0 h-[80%] w-[58%] rounded-full bg-tissue-teal opacity-55 blur-[70px] dark:opacity-25" />
+      </div>
+      <div className="rounded-[22px] border border-[rgb(255_255_255/0.7)] bg-[rgb(255_255_255/0.35)] p-1.5 shadow-[inset_0_1px_0_rgb(255_255_255/0.6),0_32px_80px_-24px_rgb(0_0_0/0.35)] backdrop-blur-2xl backdrop-saturate-150 dark:border-[rgb(255_255_255/0.12)] dark:bg-[rgb(255_255_255/0.05)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_32px_80px_-24px_rgb(0_0_0/0.9)]">
+        {/* Scrolls inside the rim when the screen is too short for it. */}
+        <div className="max-h-[calc(100dvh-48px)] overflow-y-auto rounded-[16px] bg-surface p-6">
+          <WaitlistForm onClose={() => ref.current?.close()} />
         </div>
       </div>
     </dialog>

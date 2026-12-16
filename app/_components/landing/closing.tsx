@@ -13,7 +13,7 @@ export function Closing() {
         <h2 id="join-heading" className="heading-1 text-balance">
           Get early access
         </h2>
-        <OpenWaitlistButton size="sm" className="mt-8" />
+        <OpenWaitlistButton className="mt-8" />
       </div>
     </Section>
   );
