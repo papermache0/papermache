@@ -4,6 +4,7 @@ import { Button } from "./controls";
 import { AppWorld, Frame } from "./app-world";
 import { Icon, type IconName } from "./lucide";
 import { glass } from "./primitives";
+import { SettingsNav, SideNav } from "./side-nav";
 
 /*
  * The paper's Data tab: its data room. Four sections (Database, Scripts,
@@ -12,7 +13,7 @@ import { glass } from "./primitives";
  * open section's items; the main area shows the selected one at full
  * size. Fills mark only what you can click; faint rules do the rest.
  *
- * Compute is a setting, so it lives in the paper's settings under More;
+ * Compute is a setting, so it lives in the paper's Settings tab;
  * a script's run button can switch machine for that run.
  */
 
@@ -107,7 +108,12 @@ export function DataRoomWorld({
       <div className="flex min-h-0 flex-1 gap-14 px-14 pt-6">
         {section === "Scripts" ? (
           <>
-            <SideList title="Scripts" items={SCRIPTS} />
+            <SideNav
+              title="Scripts"
+              items={SCRIPTS}
+              current={SCRIPTS[0]}
+              editable
+            />
             {/* The list keeps its place; the script, narrower than a
                 table, sits centred in the space beside it. */}
             <div className="flex min-w-0 flex-1 justify-center">
@@ -121,14 +127,24 @@ export function DataRoomWorld({
           </>
         ) : section === "Artefacts" ? (
           <>
-            <SideList title="Artefacts" items={ARTEFACTS} />
+            <SideNav
+              title="Artefacts"
+              items={ARTEFACTS}
+              current={ARTEFACTS[0]}
+              editable
+            />
             <div className="flex min-w-0 flex-1 justify-center">
               <ArtefactView />
             </div>
           </>
         ) : (
           <>
-            <SideList title="Tables" items={TABLES} />
+            <SideNav
+              title="Tables"
+              items={TABLES}
+              current={TABLES[0]}
+              editable
+            />
             <TableView />
           </>
         )}
@@ -139,65 +155,19 @@ export function DataRoomWorld({
 }
 
 /**
- * The paper's settings, under More, open on Compute: the machine its
+ * The paper's Settings tab, open on Compute: the machine its
  * scripts run on unless a run picks another.
  */
 export function ComputeSettings() {
   return (
     <Frame>
-      <AppWorld tab="More">
-        <div className="flex min-h-0 flex-1 gap-12 px-8 pt-6">
-          <SideList
-            title="Settings"
-            items={SETTINGS}
-            selected={2}
-            add={false}
-          />
+      <AppWorld tab="Settings">
+        <div className="flex min-h-0 flex-1 gap-14 px-14 pt-6">
+          <SettingsNav current="Compute" />
           <MachineView />
         </div>
       </AppWorld>
     </Frame>
-  );
-}
-
-/** A list of items by name, with the open one filled. */
-function SideList({
-  title,
-  items,
-  selected = 0,
-  add = true,
-}: {
-  title: string;
-  items: string[];
-  selected?: number;
-  add?: boolean;
-}) {
-  return (
-    <aside className="flex w-[calc(var(--u)*200)] flex-none flex-col">
-      <div className="flex items-center justify-between pb-3 pl-3">
-        <span className="fs-12 font-medium tracking-[0.06em] text-fg-subtle uppercase">
-          {title}
-        </span>
-        {add && (
-          <span className="flex gap-3 text-fg-muted">
-            <Icon name="search" className="size-4" />
-            <Icon name="plus" className="size-4" />
-          </span>
-        )}
-      </div>
-      <ul className="flex flex-col gap-0.5">
-        {items.map((name, i) => (
-          <li
-            key={i}
-            className={`truncate rad-8 px-3 py-2 fs-14 ${
-              i === selected ? "bg-fg/6 text-fg" : "text-fg-muted"
-            }`}
-          >
-            {name}
-          </li>
-        ))}
-      </ul>
-    </aside>
   );
 }
 
@@ -300,9 +270,6 @@ function SectionBar({ current }: { current: Section }) {
 }
 
 /* Compute ---------------------------------------------------------------- */
-
-// The paper's settings, under More.
-const SETTINGS = ["General", "Contributors", "Compute", "Publishing"];
 
 // From small to large. Each estimate is for the same reference task, so
 // the options compare: a bigger machine costs more a minute but can finish

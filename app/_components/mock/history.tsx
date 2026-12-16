@@ -29,12 +29,10 @@ import { contributions, type Entry, LOG } from "./history-log";
  * bars and the avatars carry colour, so the page stays quiet.
  */
 
-type Menu = "range" | "filter";
-
 export type HistoryState = FilterState & {
   range: Range;
-  /** The menu that's open, if any. */
-  menu?: Menu;
+  /** Whether the filters are open. */
+  filtering?: boolean;
   /** Whose bar is under the pointer, if any. */
   hover?: ContributorId;
 };
@@ -82,11 +80,6 @@ export function HistoryWorld({
   );
 }
 
-/** Opens a menu, or closes it if it's open. */
-function toggle(state: HistoryState, menu: Menu, onChange?: Change) {
-  return () => onChange?.({ menu: state.menu === menu ? undefined : menu });
-}
-
 /**
  * A contributor's name led by their avatar, which is part of it: small enough
  * for a line of text, and never parted from the name by a line break.
@@ -131,9 +124,7 @@ function Contributors({ state, onChange }: ViewProps) {
           icon="calendar"
           options={RANGES}
           value={range}
-          open={state.menu === "range"}
-          onToggle={toggle(state, "range", onChange)}
-          onSelect={(next) => onChange?.({ range: next, menu: undefined })}
+          onSelect={onChange && ((next: Range) => onChange({ range: next }))}
         />
       </header>
       <ul className="flex flex-col gap-6 pt-7">
@@ -212,6 +203,7 @@ function Distribution({ counts }: { counts: Counts }) {
 const PAGE = 20;
 
 function Activity({ state, onChange }: ViewProps) {
+  const { filtering = false } = state;
   const entries = LOG.filter((entry) => matches(entry, state));
   return (
     <section
@@ -225,15 +217,11 @@ function Activity({ state, onChange }: ViewProps) {
         </p>
         <FilterButton
           state={state}
-          open={state.menu === "filter"}
-          onToggle={toggle(state, "filter", onChange)}
+          open={filtering}
+          onToggle={() => onChange?.({ filtering: !filtering })}
         />
       </header>
-      <FilterSection
-        state={state}
-        open={state.menu === "filter"}
-        onChange={onChange}
-      />
+      <FilterSection state={state} open={filtering} onChange={onChange} />
       <ul className="flex min-h-0 flex-1 flex-col gap-6.75 overflow-hidden pt-7">
         {entries.slice(0, PAGE).map((entry, i) => (
           <LogEntry key={i} entry={entry} />

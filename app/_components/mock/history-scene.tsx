@@ -83,7 +83,7 @@ export function HistoryScene() {
     at(400, () => setPointer(pointAt("[data-focus=filter]", 0.5, 0.6)));
     at(move + 300, () => {
       click();
-      change({ menu: "filter" });
+      change({ filtering: true });
     });
     // Two people, found by typing the start of their names.
     at(700, () => setPointer(pointAt("[data-focus=search]", 0.5, 0.6)));
@@ -116,7 +116,7 @@ export function HistoryScene() {
     at(700, () => setPointer(pointAt("[data-focus=filter]", 0.5, 0.6)));
     at(move + 200, () => {
       click();
-      change({ menu: undefined });
+      change({ filtering: false });
     });
     at(400, () => {
       setCamera(cameraOn("[data-focus=activity]", ...LOG_SHOT));

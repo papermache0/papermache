@@ -4,7 +4,7 @@ import { BellIcon } from "../icons/animated/bell";
 import { FolderIcon } from "../icons/animated/folder";
 import { LayersIcon } from "../icons/animated/layers";
 import { SearchIcon } from "../icons/animated/search";
-import { SettingsIcon } from "../icons/animated/settings";
+import { SlidersIcon } from "../icons/animated/sliders";
 import { Avatar, OrgLogo, people } from "./primitives";
 
 // The icons draw at a fixed pixel size; this makes them fill their box,
@@ -17,7 +17,9 @@ const items = [
   { label: "Data", Icon: FolderIcon },
   { label: "Notifications", Icon: BellIcon, badge: true },
   { label: "Search", Icon: SearchIcon },
-  { label: "Settings", Icon: SettingsIcon },
+  // The organisation's settings. No gear, which would say Settings: that's
+  // the paper's own tab.
+  { label: "Manage", Icon: SlidersIcon },
 ];
 
 /**

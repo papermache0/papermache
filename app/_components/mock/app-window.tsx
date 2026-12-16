@@ -470,15 +470,14 @@ export function TitleBar({ scratchpad = false }: { scratchpad?: boolean }) {
 
 // The writing first, then what it rests on (its data room, which holds its
 // scripts too, and its sources), then the conversation about it, then its
-// record, then everything else (settings, contributors, publishing) under
-// More.
+// record, then everything about it that can be set.
 const TABS: { label: string; indicator?: ReactNode; unread?: boolean }[] = [
   { label: "Paper" },
   { label: "Data", indicator: <Doughnut used={0.32} /> },
   { label: "References", indicator: <Count n={42} /> },
   { label: "Discussions", indicator: <Count n={438} />, unread: true },
   { label: "History" },
-  { label: "More" },
+  { label: "Settings" },
 ];
 
 /** The look of a tab, shared with anything else that's picked like one. */
@@ -583,7 +582,7 @@ export function Editor({
             DRAFT-260034
           </span>
           <span className="rounded-full bg-fg/8 px-2.5 py-1 fs-12 leading-none text-fg-muted">
-            Private
+            Internal
           </span>
         </div>
         <h1 className="mt-3 fs-32 leading-[1.12] font-medium tracking-[-0.025em] text-fg">
