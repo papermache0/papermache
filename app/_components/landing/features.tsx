@@ -15,24 +15,28 @@ const rows: [Feature, Feature][] = [
   [
     {
       title: "Collaborate with human and agentic co-authors",
-      body: "Write together in one shared draft and keep every conversation about it in one shared discussion your agents can read too, not in email threads.",
+      body:
+        "Write together in one shared draft and keep every conversation about it in one shared discussion your agents can read too, not in email threads.",
       scene: <WriteScene />,
     },
     {
       title: "Store and process research data",
-      body: "Keep each paper's data and files in its data room, run your scripts against them, and scale up to on-demand compute for heavy analysis.",
+      body:
+        "Keep each paper's data and files in its data room, run your scripts against them, and scale up to on-demand compute for heavy analysis.",
       scene: <DataScene code={<CodeBlock code={SCRIPT_CODE} />} />,
     },
   ],
   [
     {
       title: "See who did what, and when",
-      body: "History keeps a full log of every change to the paper and its data, and shows how much each contributor has done.",
+      body:
+        "History keeps a full log of every change to the paper and its data, and shows how much each contributor has done.",
       scene: <HistoryScene />,
     },
     {
       title: "Publish and archive on your terms",
-      body: "Choose who's on the byline and who can read the paper. Send it to arXiv and Zenodo, or pull it into your own website through the API.",
+      body:
+        "Choose who's on the byline and who can read the paper. Send it to arXiv and Zenodo, download the paper's bundle, or pull it into your own website through the API.",
       scene: (
         <PublishingScene
           code={<CodeBlock code={API_CODE} lang="javascript" />}
@@ -46,7 +50,9 @@ const rows: [Feature, Feature][] = [
  * A bento grid of glass cards. In each, a close-up of Papermache fades
  * out into the glass frame, and the text sits on the glass below it.
  * On hover a card widens and its neighbour narrows; the close-up keeps its
- * scale, so widening shows more of the window.
+ * scale, so widening shows more of the window. Side by side, the cards have
+ * a fixed height (the close-up's, 39cqw, plus room for the text), so text
+ * rewrapping on hover never moves the page.
  */
 export function Features() {
   return (
@@ -79,13 +85,15 @@ function Card({ feature, wide }: { feature: Feature; wide: boolean }) {
   return (
     <li
       data-feature-card
-      className={`${glass} relative isolate flex min-w-0 flex-col transition-[flex-grow] duration-500 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none ${
+      className={`${glass} relative isolate flex min-w-0 flex-col md:h-[calc(39cqw+250px)] lg:h-[calc(39cqw+180px)] transition-[flex-grow] duration-500 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none ${
         wide ? "md:flex-[7]" : "md:flex-[5]"
       } md:group-has-[li:hover]/row:flex-[4] md:hover:flex-[8]!`}
     >
-      {/* The card's own glow, behind the close-up only. It shows through
+      {
+        /* The card's own glow, behind the close-up only. It shows through
           the glass rim and spills softly past the top and sides, and fades
-          out before the text. */}
+          out before the text. */
+      }
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-[6%] top-[2%] -z-10 h-[52%]"
@@ -93,10 +101,12 @@ function Card({ feature, wide }: { feature: Feature; wide: boolean }) {
         <div className="absolute top-0 left-0 h-full w-[60%] rounded-full bg-tissue-blue opacity-55 blur-[70px] dark:opacity-30" />
         <div className="absolute top-[12%] right-0 h-[80%] w-[55%] rounded-full bg-tissue-teal opacity-50 blur-[70px] dark:opacity-25" />
       </div>
-      {/* The close-up is drawn at the width of a widened card (two thirds
+      {
+        /* The close-up is drawn at the width of a widened card (two thirds
           of the row) and cut off on the right, so it never rescales. It
-          takes whatever height the text leaves, so when a widened card's
-          text wraps onto fewer lines, the close-up shows more. */}
+          takes whatever height the text leaves: as a narrowed card's text
+          wraps onto more lines, the fade moves up to make room. */
+      }
       <div
         aria-hidden="true"
         className="min-h-0 flex-1 overflow-hidden rounded-[16px] bg-surface [mask-image:linear-gradient(to_bottom,black_60%,transparent)]"
