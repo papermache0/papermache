@@ -1,0 +1,106 @@
+/*
+ * papermache tokens. Keep in step with tokens.json: change both together.
+ * The sans points at --font-brand-sans, which the app sets when it loads
+ * the font (next/font/google); the quoted name is the fallback outside the
+ * app. The mono is Menlo, a system font, with fallbacks for systems that
+ * don't have it; --font-brand-mono can still override it.
+ */
+:root{
+  --gesso: #F6F5F0;
+  --white: #FFFFFF;
+  --line: #E2DFD5;
+  --glue-gloss: #E9E4D0;
+  --tissue-blue: #8FB3D9;
+  --tissue-teal: #7FC4B8;
+  --tissue-pink: #E3A9C4;
+  --tissue-orange: #EDB48C;
+  --online: #3DBE7A;
+  --away: #E8B84A;
+  --glass-fill-strong: rgba(255,255,255,0.78);
+  --border-hover: rgba(20,33,61,0.24);
+  --scrim: rgba(20,33,61,0.32);
+  --ink-navy: #14213D;
+  --ink-navy-hover: #22325A;
+  --ink-muted: #4A5468;
+  --blue-deep: #2F6A9A;
+  --teal-deep: #2B6C61;
+  --night: #0B1220;
+  --night-raised: #121B2E;
+  --error: #A8322A;
+  --warning: #7A5300;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-10: 128px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-full: 999px;
+  --overlay: 0 24px 64px -16px rgba(20,33,61,0.28), 0 2px 8px rgba(20,33,61,0.08);
+  --focus-ring: 0 0 0 4px rgba(47,106,154,0.35);
+  --blur-lg: 32px;
+  --font-sans: var(--font-brand-sans, "Instrument Sans"), system-ui, sans-serif;
+  --font-mono: var(--font-brand-mono, Menlo), Menlo, ui-monospace, Consolas, "DejaVu Sans Mono", monospace;
+  --duration: 180ms;
+  --ease: cubic-bezier(.2,.8,.2,1);
+}
+/*
+ * Theme roles. Components use these, never the palette directly, so the
+ * page follows the system light or dark setting. Backgrounds are true
+ * white and true black; the tissue accents and navy live only inside the
+ * product (marks, avatars, the logo). Revised 2026-12-14.
+ */
+:root{
+  color-scheme: light dark;
+  --bg: #FFFFFF;
+  --bg-subtle: #F5F5F4;
+  --surface: #FFFFFF;
+  --surface-sunken: #FAFAF9;
+  --fg: #0A0A0A;
+  --fg-muted: #6B6B6B;
+  --fg-subtle: #A3A3A3;
+  --border: rgba(0,0,0,0.08);
+  --border-strong: rgba(0,0,0,0.16);
+  --primary: #0A0A0A;
+  --primary-hover: #262626;
+  --on-primary: #FFFFFF;
+  --danger: #C2362B;
+  --focus: var(--blue-deep);
+  --window-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 24px 64px -24px rgba(0,0,0,0.18);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg: #000000;
+    --bg-subtle: #0A0A0A;
+    --surface: #0F0F0F;
+    --surface-sunken: #0A0A0A;
+    --fg: #EDEDED;
+    --fg-muted: #8F8F8F;
+    --fg-subtle: #525252;
+    --border: rgba(255,255,255,0.08);
+    --border-strong: rgba(255,255,255,0.16);
+    --primary: #EDEDED;
+    --primary-hover: #FFFFFF;
+    --on-primary: #000000;
+    --danger: #F07167;
+    --focus: var(--tissue-blue);
+    --focus-ring: 0 0 0 4px rgba(143,179,217,0.40);
+    --window-shadow: 0 0 0 1px rgba(255,255,255,0.04), 0 24px 64px -24px rgba(0,0,0,0.9);
+  }
+}
+.display{font-family:var(--font-sans);font-size:88px;line-height:0.96;font-weight:500;letter-spacing:-0.045em;}
+.heading-1{font-family:var(--font-sans);font-size:64px;line-height:1;font-weight:500;letter-spacing:-0.04em;}
+.heading-2{font-family:var(--font-sans);font-size:48px;line-height:1.04;font-weight:500;letter-spacing:-0.035em;}
+.heading-3{font-family:var(--font-sans);font-size:20px;line-height:1.3;font-weight:500;letter-spacing:-0.01em;}
+.body-large{font-family:var(--font-sans);font-size:19px;line-height:1.55;font-weight:400;letter-spacing:-0.005em;}
+.body{font-family:var(--font-sans);font-size:16px;line-height:1.6;font-weight:400;letter-spacing:normal;}
+.small{font-family:var(--font-sans);font-size:14px;line-height:1.5;font-weight:400;letter-spacing:normal;}
+.ui-label{font-family:var(--font-sans);font-size:14px;line-height:1.2;font-weight:500;letter-spacing:normal;}
+.label{font-family:var(--font-mono);font-size:11px;line-height:1.2;font-weight:400;letter-spacing:0.1em;text-transform:uppercase;}
+.mono{font-family:var(--font-mono);font-size:13px;line-height:1.5;font-weight:400;letter-spacing:normal;}

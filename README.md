@@ -1,36 +1,89 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/readme/banner-dark.svg">
+  <img src="brand/readme/banner-light.svg" alt="Papermache" width="100%">
+</picture>
 
-## Getting Started
+# Papermache webfront
 
-First, run the development server:
+The marketing site for [Papermache](https://papermache.co), where people read about the product and join the waitlist.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+This repo is only the website. The Papermache app, which you'll be able to host yourself, has its own repo.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/readme/product-dark.png">
+  <img src="brand/readme/product-light.png" alt="A paper open in Papermache, with its tabs across the top and a private scratchpad beside it" width="100%">
+</picture>
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Run it locally
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+You need Node.js 20.9 or later.
 
-## Learn More
+1. Install the dependencies:
 
-To learn more about Next.js, take a look at the following resources:
+   ```bash
+   npm install
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+2. Copy the example environment file:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+   ```bash
+   cp .env.example .env.local
+   ```
 
-## Deploy on Vercel
+3. Start the development server:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+   ```bash
+   npm run dev
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+4. Open [http://localhost:3000](http://localhost:3000).
+
+The site runs without any keys. Only joining the waitlist needs one.
+
+## Set up the waitlist
+
+Each person who joins is saved as a contact in [Resend](https://resend.com).
+
+1. In Resend, create an API key that has access to contacts.
+2. Create two contact properties of type string: `role` and `current_tool`. Without them, sign-ups are still saved, but with only the email address.
+3. Set `RESEND_API_KEY` in `.env.local`, and in your hosting provider's settings for the live site.
+
+If the key is missing, the form tells people that it couldn't add them, and the server logs `waitlist: RESEND_API_KEY is not set`.
+
+Never commit a real key. `.env.example` is the only environment file in the repo.
+
+## Commands
+
+| Command         | What it does                   |
+| --------------- | ------------------------------ |
+| `npm run dev`   | Starts the development server  |
+| `npm run build` | Builds the site for production |
+| `npm run start` | Serves the production build    |
+| `npm run lint`  | Checks the code with ESLint    |
+
+## Find your way around
+
+| Path                       | What's there                                                        |
+| -------------------------- | ------------------------------------------------------------------- |
+| `app/page.tsx`             | The landing page, section by section                                |
+| `app/_components/landing`  | The page's sections                                                 |
+| `app/_components/mock`     | The product illustrations and their animations                      |
+| `app/_components/waitlist` | The waitlist button, dialog, and form                               |
+| `app/_actions`, `lib`      | Waitlist validation and saving to Resend                            |
+| `app/_styles`              | Fonts and design tokens                                             |
+| `app/preview`              | Full-size product screens at `/preview`, hidden from search engines |
+| `brand`                    | The brand guide, design decisions, and logos                        |
+
+The product illustrations are drawn in code, not screenshots. The people, papers, and data in them are made up.
+
+## Before you change anything
+
+- Read `brand/BRAND.md` for the voice, colours, and design rules.
+- Read `AGENTS.md` if you're working with a coding agent. This version of Next.js differs from earlier ones.
+- Don't add analytics, cookies, or tracking. The site has none.
+- Check that new motion respects the reduced motion setting.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/readme/strip-dark.svg">
+  <img src="brand/readme/strip-light.svg" alt="" width="100%">
+</picture>
