@@ -15,8 +15,8 @@ const variants: Record<ButtonVariant, string> = {
 const sizes: Record<ButtonSize, string> = {
   // Draws at 32 px; the transparent ::before keeps the tap target at 44 px.
   sm: "relative h-8 rounded-[7px] px-3.5 text-[13px] before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-['']",
-  md: "h-11 rounded-full px-5 text-[14px]",
-  lg: "h-12 rounded-full px-6 text-[15px]",
+  md: "h-11 rounded-[10px] px-5 text-[14px]",
+  lg: "h-12 rounded-[10px] px-6 text-[15px]",
 };
 
 export function buttonClassName(

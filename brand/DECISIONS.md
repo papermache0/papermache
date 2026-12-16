@@ -22,13 +22,13 @@ Decided 2026-11-28, updated 2026-11-29 and 2026-12-13.
 ## 2026-12-14
 
 - **Light and dark themes:** the site follows the system setting. Components use theme roles (`bg`, `surface`, `fg`, `fg-muted`, `border`, `primary`, and so on) defined in `tokens/tokens.css`, never palette colours directly. The tissue accents are the same in both themes.
-- **Black and white backgrounds (revised the same day):** the page is true white (#FFFFFF) in light and true black (#000000) in dark, with neutral greys for text and hairlines. Gesso, Ink Navy, and Night no longer set the page. The tissue accents, Glue Gloss, and navy appear only inside the product illustrations and the logo. Buttons are black or white pills.
+- **Black and white backgrounds (revised the same day):** the page is true white (#FFFFFF) in light and true black (#000000) in dark, with neutral greys for text and hairlines. Gesso, Ink Navy, and Night no longer set the page. The tissue accents, Glue Gloss, and navy appear only inside the product illustrations and the logo. Buttons are black or white, with soft corners rather than pill shapes.
 - **Larger type scale:** display 88 px, heading-1 64 px, heading-2 48 px, with tighter tracking. Body stays 16 px.
 - **Whitespace and illustrations:** sections get 160 px of vertical room on desktop. Product illustrations keep desktop proportions (16:10) at every width.
 - **Waitlist in a dialog:** every call to action opens one modal dialog with the full form.
 - **Adaptive logos:** `papermache-lockup-adaptive.svg` and `papermache-wordmark-adaptive.svg` turn their navy parts Gesso in dark mode. The site uses these.
 - **Still no gradients.** Considered for the hero and declined. *Superseded: see the hero glow below.*
-- **Hero glow and glass:** the hero product window sits in a frosted glass frame, with a soft blurred glow of Tissue Blue and Tissue Teal behind it that spills onto the page. This is the one place a glow is used.
+- **Hero glow and glass:** the hero product window sits in a frosted glass frame, with a soft blurred glow of Tissue Blue and Tissue Teal behind it that spills onto the page. The same glow, softer, sits behind the feature cards, the open source section, and the closing section.
 - **Tissue Pink:** added `tissue-pink` (#E3A9C4), a pastel in the same family as Tissue Blue and Tissue Teal, so a third collaborator's caret and name flag can be told apart. Like the other tissue colours it's never used for text or large fills.
 - **Tissue Orange:** added `tissue-orange` (#EDB48C), a fourth pastel in the same family, so a fourth collaborator can be told apart. Glue Gloss had been standing in, but it reads as grey next to ink.
 - **Collaborator colours as text:** in a discussion, each sender's name and each mention of them is set in their collaborator colour, bold. The tissue colours are too pale for text on white, so light mode deepens them by mixing in black (about 30%); dark mode uses them as they are. This is the one place tissue colours are used for text.

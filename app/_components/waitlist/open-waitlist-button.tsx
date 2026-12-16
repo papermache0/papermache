@@ -29,7 +29,11 @@ export function OpenWaitlistButton({
       aria-controls={WAITLIST_DIALOG_ID}
       onClick={() => {
         const dialog = document.getElementById(WAITLIST_DIALOG_ID);
-        if (dialog instanceof HTMLDialogElement) dialog.showModal();
+        if (!(dialog instanceof HTMLDialogElement)) return;
+        dialog.showModal();
+        // Left alone, focus lands on the close button. Once they've joined
+        // there's no field, and that's the right place for it.
+        dialog.querySelector<HTMLInputElement>("input[type=email]")?.focus();
       }}
     >
       {children}
