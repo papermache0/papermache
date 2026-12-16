@@ -2,7 +2,6 @@ import { Closing } from "./_components/landing/closing";
 import { Features } from "./_components/landing/features";
 import { Hero } from "./_components/landing/hero";
 import { OpenSource } from "./_components/landing/open-source";
-import { Plans } from "./_components/landing/plans";
 import { Problem } from "./_components/landing/problem";
 import { SiteFooter } from "./_components/landing/site-footer";
 import { SiteHeader } from "./_components/landing/site-header";
@@ -17,7 +16,6 @@ export default function Home() {
         <Problem />
         <Features />
         <OpenSource />
-        <Plans />
         <Closing />
       </main>
       <SiteFooter />
